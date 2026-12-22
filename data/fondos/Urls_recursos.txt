@@ -1,0 +1,9 @@
+fond_verde.jpg --> https://pixabay.com/illustrations/texture-green-dark-wallpaper-990071/
+marco_pantalla.png --> https://pixabay.com/illustrations/frame-outline-gold-golden-isolated-1905691/
+retranto.jpg --> https://pixabay.com/photos/male-man-portrait-beard-7199163/
+
+--> Fonts
+Cincel.ttp --> https://fonts.google.com/specimen/Cinzel
+CormorantGaramond-Regular.ttf	--> https://fonts.google.com/specimen/Cormorant+Garamond
+CormorantGaramond-Italic.ttf	
+CormorantGaramond-Bold.ttf

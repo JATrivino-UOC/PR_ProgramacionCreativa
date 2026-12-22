@@ -1,0 +1,8 @@
+-- Archivos pde y sus funciones
+Juego	        Gestionar las fases, los estados, los aciertos y la ayuda disponible.
+Tarjeta	        Mostrar las fotografías, números, volteos, desplazamientos y rebotes.
+Recuerdo	    Almacenar el acontecimiento, año, recuerdo personal y pista adicional.
+Personaje	    Gestionar el retrato y su difuminado progresivo.
+Boton	        Dibujar los botones y detectar la interacción del ratón.
+Particula	    Gestionar el movimiento de las partículas doradas.
+Temporizador	Controlar las cuentas atrás de memorización y recuperación.
