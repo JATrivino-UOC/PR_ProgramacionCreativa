@@ -12,6 +12,9 @@ void dibujarInicio() {
 
   // Título y texto introductorio
   dibujarTituloInicio();
+
+  // Fotografía inclinada en la mitad derecha del collage.
+  personaje.dibujarRetrato(925, 350, 360, 4);
 }
 
 

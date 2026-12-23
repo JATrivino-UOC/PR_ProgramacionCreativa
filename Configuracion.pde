@@ -1,6 +1,7 @@
 // Recursos gráficos
 PImage fondoVerde;
 PImage marcoPantalla;
+Personaje personaje;
 
 // Recursos tipográficos
 PFont fuenteTitulo;
@@ -23,6 +24,9 @@ final color ERROR = #A85442;
 void cargarRecursos() {
   fondoVerde = loadImage("fondos/fondo_verde.jpg");
   marcoPantalla = loadImage("interfaz/marco_pantalla.png");
+
+  // Prepara el retrato una sola vez al iniciar la aplicación.
+  personaje = new Personaje(loadImage("personaje/retrato.jpg"));
 
   // Tipografías
   fuenteTitulo = createFont("fuentes/Cinzel-Bold.ttf", 64);
