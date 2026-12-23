@@ -53,17 +53,26 @@ void dibujarTituloInicio() {
 
   popStyle();
 }
-// Pantalla provisional del camino, pendiente del paisaje y los hitos.
-void dibujarCamino() {
+
+// Superpone el marco, el título y las fases al paisaje del camino.
+void dibujarCamino(Hito[] hitos) {
   pushStyle();
   background(VERDE_OSCURO);
   imageMode(CORNER);
-  image(fondoVerde, 0, 0, width, height);
+  image(fondoCamino, 0, 0, width, height);
   image(marcoPantalla, 0, 0, width, height);
 
+  // La sombra separa las letras doradas del cielo y las montañas.
+  String titulo = "El camino de la memoria";
   textAlign(CENTER, CENTER);
   textFont(fuenteTitulo, 48);
+  fill(0, 210);
+  text(titulo, width / 2 + 2, 128);
   fill(DORADO);
-  text("El camino de la memoria", width / 2, 125);
+  text(titulo, width / 2, 125);
+
+  for (Hito hito : hitos) {
+    hito.dibujar();
+  }
   popStyle();
 }

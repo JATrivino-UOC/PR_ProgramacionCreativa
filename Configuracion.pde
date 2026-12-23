@@ -1,5 +1,6 @@
 // Recursos gráficos
 PImage fondoVerde;
+PImage fondoCamino;
 PImage marcoPantalla;
 Personaje personaje;
 
@@ -23,6 +24,7 @@ final color ERROR = #A85442;
 // Carga de los recursos gráficos y tipográficos
 void cargarRecursos() {
   fondoVerde = loadImage("fondos/fondo_verde.jpg");
+  fondoCamino = loadImage("fondos/camino_memoria.png");
   marcoPantalla = loadImage("interfaz/marco_pantalla.png");
 
   // Prepara el retrato una sola vez al iniciar la aplicación.

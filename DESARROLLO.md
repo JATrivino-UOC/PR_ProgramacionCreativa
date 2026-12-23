@@ -22,8 +22,13 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 `Configuracion.pde`: PFont fuenteTitulo, fuenteTexto, fuenteCursiva, fuenteNegrita. En `cargarRecursos()`, cargar las fuentes previstas en ESPECIFICACIONES.md con `createFont` (título 64, textos 28). Conservar carga del fondo y marco.
 `Pantallas.pde`: `dibujarInicio()` dibuja fondo y marco y llama a `dibujarTituloInicio()`. Esta última usa `pushStyle()`/`popStyle()`, alineación CENTER,CENTER, Cinzel Bold tamaño 60, dorado, título en dos líneas centradas en (390,185) y (390,260). Separador dorado a y=320, segmentos x=150–375 y 405–630 con rombo central en x=390. Frase en cursiva crema tamaño 30, líneas centradas en (390,365) y (390,400): «Nuestros recuerdos nos hacen» / «quienes somos.» Dejar espacio derecho para retrato. Adaptar solo si es necesario tras comprobar los recursos y con aprobación del usuario.
 
+## Bloque 3. Camino de la memoria
+- [x] Fondo definitivo aportado por el estudiante en `data/fondos/camino_memoria.png` (1672 × 941).
+- [ ] Paso 2 implementado y compilado. Pendiente de comprobación visual del paisaje, marco, título y cinco hitos. Al entrar, solo el primero aparece activo. El segundo permanece bloqueado hasta la futura progresión.
+- Siguiente paso pendiente de aprobación del estudiante. Incorporar la interacción con los hitos y la navegación entre fases.
+
 ## Bloques posteriores (pendientes)
-- Paisaje, cinco hitos del camino y navegación restante.
+- Completar las transiciones entre las restantes pantallas.
 - Instrucciones.
 - CSV y fotografías de acontecimientos (obtención y licencias).
 - Memorización, asignación aleatoria y temporizador de 40 s.
@@ -54,3 +59,7 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Juego.pde define los seis estados y gestiona el paso de INICIO a CAMINO. FragmentosDeMemoria.pde delega el dibujo y los eventos del ratón. Pantallas.pde incorpora el camino provisional.
 - Compilación correcta con processing-java --build. Pendiente de comprobar en Processing el aspecto, el cursor, la cancelación al soltar fuera y la transición única al soltar dentro.
 - Tras la validación del estudiante, el siguiente bloque abordará el paisaje y los cinco hitos.
+
+### Bloque 3, paso 2
+- Con asistencia de IA (Codex) se creó Hito.pde y se actualizaron Configuracion.pde, Juego.pde y Pantallas.pde. El camino sustituye la vista provisional. ESPECIFICACIONES.md recoge las posiciones y los cuatro estados visuales.
+- Compilación correcta mediante processing-java --build. Pendiente de validar en Processing el contraste del título, la alineación con el sendero y la distinción entre el hito activo y los cuatro bloqueados. Sin clics ni navegación entre hitos.
