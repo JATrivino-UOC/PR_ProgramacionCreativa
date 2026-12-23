@@ -53,3 +53,17 @@ void dibujarTituloInicio() {
 
   popStyle();
 }
+// Pantalla provisional del camino, pendiente del paisaje y los hitos.
+void dibujarCamino() {
+  pushStyle();
+  background(VERDE_OSCURO);
+  imageMode(CORNER);
+  image(fondoVerde, 0, 0, width, height);
+  image(marcoPantalla, 0, 0, width, height);
+
+  textAlign(CENTER, CENTER);
+  textFont(fuenteTitulo, 48);
+  fill(DORADO);
+  text("El camino de la memoria", width / 2, 125);
+  popStyle();
+}

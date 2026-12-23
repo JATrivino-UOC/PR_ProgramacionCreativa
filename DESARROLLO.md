@@ -15,15 +15,15 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Paso 1: ventana 1280 × 720, título de ventana, 60 FPS y fondo verde. Confirmado por el usuario.
 - [x] Paso 2: marco ornamental PNG superpuesto. Confirmado por el usuario.
 - [x] Paso 3: tipografías, título y frase incorporados. El estudiante confirmó la comprobación visual en Processing.
-- [ ] Paso 4: retrato y difuminado inicial implementados. Pendiente de comprobación visual por el estudiante.
-- [ ] Paso 5: clase `Boton` y botón «Comenzar».
+- [x] Paso 4: retrato, marco, difuminado y composición verificados por el estudiante en Processing.
+- [ ] Paso 5: botón «Comenzar» y transición a CAMINO implementados. Pendiente de comprobación visual e interacción.
 
 ### Referencia del paso 3
 `Configuracion.pde`: PFont fuenteTitulo, fuenteTexto, fuenteCursiva, fuenteNegrita. En `cargarRecursos()`, cargar las fuentes previstas en ESPECIFICACIONES.md con `createFont` (título 64, textos 28). Conservar carga del fondo y marco.
 `Pantallas.pde`: `dibujarInicio()` dibuja fondo y marco y llama a `dibujarTituloInicio()`. Esta última usa `pushStyle()`/`popStyle()`, alineación CENTER,CENTER, Cinzel Bold tamaño 60, dorado, título en dos líneas centradas en (390,185) y (390,260). Separador dorado a y=320, segmentos x=150–375 y 405–630 con rombo central en x=390. Frase en cursiva crema tamaño 30, líneas centradas en (390,365) y (390,400): «Nuestros recuerdos nos hacen» / «quienes somos.» Dejar espacio derecho para retrato. Adaptar solo si es necesario tras comprobar los recursos y con aprobación del usuario.
 
 ## Bloques posteriores (pendientes)
-- Camino y navegación entre estados.
+- Paisaje, cinco hitos del camino y navegación restante.
 - Instrucciones.
 - CSV y fotografías de acontecimientos (obtención y licencias).
 - Memorización, asignación aleatoria y temporizador de 40 s.
@@ -35,7 +35,7 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - Revisión de clases, funciones, comentarios, fuentes, licencias y documentación de asistencia de IA.
 
 ## Cuestiones pendientes
-- Comprobar el encuadre, el marco y el difuminado inicial del paso 4 en Processing.
+- Verificar el botón y la transición a CAMINO en Processing.
 - Confirmar interpretación académica del mínimo 60 % original respecto a IA. No darlo por resuelto.
 - Preparar recursos para pantallas posteriores, con procedencia y licencias.
 - Definir detalles visuales de las transiciones y nombre del personaje si se decide mostrarlo.
@@ -47,4 +47,10 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Con asistencia de IA (Codex) se creó Personaje.pde y se integró el retrato en Configuracion.pde y Pantallas.pde. La foto cuadrada de data/personaje/retrato.jpg conserva sus proporciones, con marco de pergamino y giro de 4 grados.
 - Se corrigieron tres nombres en data/fondos/Urls_recursos.txt conservando los enlaces.
 - La recuperación empieza al 0 %. Solo se filtra una copia cuando cambia el nivel de difuminado. Al 100 % se muestra el original. La conexión con los aciertos queda para la mecánica de recuperación.
-- Revisados el código y las rutas. Pendiente de validación visual por el estudiante antes del paso 5 (botón «Comenzar»).
+- Revisados el código y las rutas. El estudiante confirmó la validación visual.
+
+### Bloque 2, paso 5
+- Con asistencia de IA (Codex) se creó Boton.pde con estados normal, bajo el cursor, pulsado y deshabilitado. «Comenzar» se centra en (390, 495) y mide 270 × 64 píxeles.
+- Juego.pde define los seis estados y gestiona el paso de INICIO a CAMINO. FragmentosDeMemoria.pde delega el dibujo y los eventos del ratón. Pantallas.pde incorpora el camino provisional.
+- Compilación correcta con processing-java --build. Pendiente de comprobar en Processing el aspecto, el cursor, la cancelación al soltar fuera y la transición única al soltar dentro.
+- Tras la validación del estudiante, el siguiente bloque abordará el paisaje y los cinco hitos.
