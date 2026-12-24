@@ -29,12 +29,16 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Paso 4 implementado y aceptado tras las pruebas aisladas. La validación completa del avance queda pendiente de la recuperación.
 
 ## Bloque 4. Instrucciones
-- [ ] El estudiante verificó la composición, estética, legibilidad e interacción. Pendiente únicamente la revisión del centrado corregido de las cifras.
+- [x] El estudiante dio por finalizado y verificado el bloque 4, incluido el centrado de las cifras.
 - «Estoy preparado» abre la vista provisional MEMORIZACION. El temporizador de 40 segundos se integrará en el siguiente bloque.
+
+## Bloque 5. Datos y fotografías
+- [x] Paso 1. El estudiante confirmó la preparación de las diez fotografías históricas.
+- [x] Paso 2. Creado y validado `data/datos/recuerdos.csv` con diez registros y siete columnas.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
-- CSV y fotografías de acontecimientos (obtención y licencias).
+- Carga del CSV en Processing y documentación de la autoría, procedencia y licencias de las fotografías.
 - Memorización, asignación aleatoria y temporizador de 40 s.
 - Recuperación, orden aleatorio de recuerdos, cinco fases, ayuda global, temporizador, resultado por recuerdo.
 - Animación de tarjetas y física; partículas; difuminado progresivo.
@@ -84,4 +88,9 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Con asistencia de IA (Codex) se modificaron Pantallas.pde y Juego.pde. «Ayúdame a recordar» incluye la introducción y siete reglas en un pergamino dibujado en Processing. Se reutiliza Boton para acceder a «Fragmentos del pasado».
 - Compilación correcta con processing-java --build. Una prueba temporal sin ventana con las fuentes del proyecto midió las once líneas de reglas (máximo 749 px redondeado hacia arriba) y comprobó los clics cancelados, el cursor y la transición a MEMORIZACION.
 - El estudiante validó la pantalla y solicitó ajustar la numeración. Sin temporizador, fotos ni tarjetas.
-- Con asistencia de IA (Codex) se ajustó en Pantallas.pde la altura de cada cifra según sus límites visibles en Cormorant Garamond Bold a 23 px. Se conservaron los círculos y el resto de la pantalla. Compilación correcta con processing-java --build. Pendiente de revisión visual del ajuste.
+- Con asistencia de IA (Codex) se ajustó en Pantallas.pde la altura de cada cifra según sus límites visibles en Cormorant Garamond Bold a 23 px. Se conservaron los círculos y el resto de la pantalla. Compilación correcta con processing-java --build. Ajuste verificado por el estudiante.
+
+### Bloque 5, pasos 1 y 2 · 24 de diciembre de 2026
+- El estudiante preparó las fotografías y facilitó los datos. Con asistencia de IA (Codex) se creó el CSV y se actualizó ESPECIFICACIONES.md. La proclamación de Felipe VI en 2014 sustituye definitivamente al tsunami de Japón en el registro 6.
+- Se comprobó la lectura en UTF-8, la cabecera, los diez identificadores y los siete campos por fila. Los nombres y extensiones coinciden exactamente con los diez archivos de data/acontecimientos/. No se modificaron las fotografías ni las pestañas de Processing.
+- Queda pendiente comprobar la carga en Processing cuando se implemente.
