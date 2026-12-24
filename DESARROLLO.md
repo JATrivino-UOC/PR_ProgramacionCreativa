@@ -26,11 +26,14 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Fondo definitivo aportado por el estudiante en `data/fondos/camino_memoria.png` (1672 × 941).
 - [x] Paso 2 verificado por el estudiante tras ajustar los cinco centros del sendero. Se mantienen los radios de 30 píxeles.
 - [x] Paso 3 verificado por el estudiante en Processing. Funcionan la iluminación, la interacción y el acceso a INSTRUCCIONES.
-- [ ] Paso 4 implementado, compilado y probado de forma aislada. Pendiente de validación en una partida jugable.
+- [x] Paso 4 implementado y aceptado tras las pruebas aisladas. La validación completa del avance queda pendiente de la recuperación.
+
+## Bloque 4. Instrucciones
+- [ ] Diseño implementado y compilado. Pendiente de comprobación visual por el estudiante en Processing.
+- «Estoy preparado» abre la vista provisional MEMORIZACION. El temporizador de 40 segundos se integrará en el siguiente bloque.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
-- Instrucciones.
 - CSV y fotografías de acontecimientos (obtención y licencias).
 - Memorización, asignación aleatoria y temporizador de 40 s.
 - Recuperación, orden aleatorio de recuerdos, cinco fases, ayuda global, temporizador, resultado por recuerdo.
@@ -76,3 +79,8 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - reiniciarProgreso() restablece los contadores e hitos y se usa al comenzar. La pantalla de destino se elige por separado.
 - Compilación correcta con processing-java --build. En una copia temporal se simuló la entrada inicial a RECUPERACION y se registraron diez turnos. Se comprobaron los estados de los hitos, los clics válidos, inactivos y cancelados, el acceso directo en las fases 2 a 5, el resultado y el reinicio.
 - En la interfaz se puede verificar el recorrido hasta INSTRUCCIONES. Quedan pendientes la conexión con los turnos reales y la comprobación visual de la partida completa. No se añadieron controles de prueba al proyecto.
+
+### Bloque 4 · 24 de diciembre de 2026
+- Con asistencia de IA (Codex) se modificaron Pantallas.pde y Juego.pde. «Ayúdame a recordar» incluye la introducción y siete reglas en un pergamino dibujado en Processing. Se reutiliza Boton para acceder a «Fragmentos del pasado».
+- Compilación correcta con processing-java --build. Una prueba temporal sin ventana con las fuentes del proyecto midió las once líneas de reglas (máximo 749 px redondeado hacia arriba) y comprobó los clics cancelados, el cursor y la transición a MEMORIZACION.
+- Pendiente de revisar en pantalla el contraste, la distribución, los márgenes y la respuesta del botón. Sin temporizador, fotos ni tarjetas.

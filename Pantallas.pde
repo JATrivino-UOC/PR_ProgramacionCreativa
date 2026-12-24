@@ -77,8 +77,8 @@ void dibujarCamino(Hito[] hitos) {
   popStyle();
 }
 
-// Vista provisional hasta incorporar el contenido de las instrucciones.
-void dibujarInstrucciones() {
+// Fondo común de las instrucciones y la vista provisional de memorización.
+void dibujarFondoConTitulo(String titulo, float y) {
   pushStyle();
   imageMode(CORNER);
   image(fondoVerde, 0, 0, width, height);
@@ -86,6 +86,81 @@ void dibujarInstrucciones() {
   textAlign(CENTER, CENTER);
   textFont(fuenteTitulo, 48);
   fill(DORADO);
-  text("Instrucciones", width / 2, 125);
+  text(titulo, width / 2, y);
   popStyle();
+}
+
+// Las capas translúcidas dejan entrever la textura y oscurecen los bordes.
+void dibujarPergamino() {
+  pushStyle();
+  rectMode(CORNER);
+  noStroke();
+  fill(0, 100);
+  rect(114, 125, 1060, 462, 9);
+  fill(DORADO, 245);
+  rect(110, 118, 1060, 462, 9);
+  fill(PERGAMINO, 215);
+  rect(114, 122, 1052, 454, 7);
+  fill(CREMA, 85);
+  rect(120, 128, 1040, 442, 4);
+
+  // Filete interior y separador con el rombo de la pantalla de inicio.
+  noFill();
+  stroke(MARRON, 160);
+  strokeWeight(1);
+  rect(121, 129, 1038, 440, 4);
+  line(242, 180, 628, 180);
+  line(652, 180, 1038, 180);
+  fill(MARRON);
+  noStroke();
+  quad(640, 175, 645, 180, 640, 185, 635, 180);
+  popStyle();
+}
+
+// La segunda línea, si existe, mantiene la sangría de la primera.
+void dibujarRegla(int numero, float y, String regla) {
+  pushStyle();
+  ellipseMode(CENTER);
+  stroke(DORADO);
+  strokeWeight(1.5);
+  fill(MARRON);
+  ellipse(165, y, 31, 31);
+  textAlign(CENTER, CENTER);
+  textFont(fuenteNegrita, 23);
+  fill(CREMA);
+  text(numero, 165, y);
+
+  textAlign(LEFT, CENTER);
+  textFont(fuenteTexto, 25);
+  fill(VERDE_OSCURO);
+  String[] lineas = split(regla, '\n');
+  for (int i = 0; i < lineas.length; i++) {
+    text(lineas[i], 198, y + i * 26);
+  }
+  popStyle();
+}
+
+// Los saltos separan las ideas largas sin reducir el tamaño de la letra.
+void dibujarInstrucciones() {
+  dibujarFondoConTitulo("Ayúdame a recordar", 76);
+  dibujarPergamino();
+  pushStyle();
+  textAlign(CENTER, CENTER);
+  textFont(fuenteCursiva, 29);
+  fill(MARRON);
+  text("He perdido mis recuerdos. Necesito tu ayuda para recuperar mi identidad.", 640, 153);
+  popStyle();
+
+  dibujarRegla(1, 206, "Observa las diez fotografías durante un máximo de 40 segundos.");
+  dibujarRegla(2, 247, "Memoriza la relación entre cada acontecimiento histórico y su número.");
+  dibujarRegla(3, 288, "Una vez ocultas las fotografías, lee mis recuerdos personales e identifica\nel acontecimiento correspondiente.");
+  dibujarRegla(4, 353, "Selecciona la tarjeta numerada que creas correcta. Dispondrás de 30 segundos\ny un único intento por recuerdo.");
+  dibujarRegla(5, 418, "Puedes solicitar una pista adicional una sola vez durante toda la partida.\nAl hacerlo, dispondrás de 15 segundos adicionales.");
+  dibujarRegla(6, 483, "Cada acierto permitirá recuperar un fragmento de mi memoria y devolverá\nprogresivamente la nitidez a mi rostro.");
+  dibujarRegla(7, 548, "El recorrido consta de cinco fases con dos recuerdos en cada una.");
+}
+
+// Vista provisional sin tarjetas ni cuenta atrás.
+void dibujarMemorizacion() {
+  dibujarFondoConTitulo("Fragmentos del pasado", 125);
 }

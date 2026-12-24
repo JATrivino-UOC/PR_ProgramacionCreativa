@@ -8,6 +8,8 @@ class Juego {
   private EstadoJuego estado = EstadoJuego.INICIO;
   private Boton comenzar = new Boton(390, 495, 270, 64, "Comenzar", true);
 
+  private final Boton estoyPreparado = new Boton(640, 628, 320, 58, "Estoy preparado", true);
+
   // Posiciones iniciales sobre el sendero para el lienzo de 1280 × 720.
   private final Hito[] hitos = {
     new Hito(1, 120, 318, 30, EstadoHito.ACTIVO),
@@ -85,17 +87,24 @@ class Juego {
       break;
     case INSTRUCCIONES:
       dibujarInstrucciones();
+      estoyPreparado.dibujar();
+      sobreControl = estoyPreparado.bajoCursor();
+      break;
+    case MEMORIZACION:
+      dibujarMemorizacion();
       break;
     }
     cursor(sobreControl ? HAND : ARROW);
   }
 
-  // Solo el hito activo recibe la pulsación.
+  // Solo el control de la pantalla visible recibe la pulsación.
   void pulsarRaton() {
     if (estado == EstadoJuego.INICIO) {
       comenzar.pulsar();
     } else if (estado == EstadoJuego.CAMINO) {
       hitos[faseActual - 1].pulsar();
+    } else if (estado == EstadoJuego.INSTRUCCIONES) {
+      estoyPreparado.pulsar();
     }
   }
 
@@ -106,6 +115,8 @@ class Juego {
       estado = EstadoJuego.CAMINO;
     } else if (estado == EstadoJuego.CAMINO && hitos[faseActual - 1].soltar()) {
       estado = faseActual == 1 ? EstadoJuego.INSTRUCCIONES : EstadoJuego.RECUPERACION;
+    } else if (estado == EstadoJuego.INSTRUCCIONES && estoyPreparado.soltar()) {
+      estado = EstadoJuego.MEMORIZACION;
     }
   }
 }
