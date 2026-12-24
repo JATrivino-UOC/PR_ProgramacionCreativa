@@ -25,7 +25,8 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 ## Bloque 3. Camino de la memoria
 - [x] Fondo definitivo aportado por el estudiante en `data/fondos/camino_memoria.png` (1672 × 941).
 - [x] Paso 2 verificado por el estudiante tras ajustar los cinco centros del sendero. Se mantienen los radios de 30 píxeles.
-- [ ] Paso 3 implementado y compilado. Pendiente de comprobación visual y funcional en Processing.
+- [x] Paso 3 verificado por el estudiante en Processing. Funcionan la iluminación, la interacción y el acceso a INSTRUCCIONES.
+- [ ] Paso 4 implementado, compilado y probado de forma aislada. Pendiente de validación en una partida jugable.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
@@ -67,4 +68,11 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 ### Bloque 3, paso 3
 - Con asistencia de IA (Codex) se actualizaron Hito.pde, Juego.pde y Pantallas.pde. El halo dorado oscila cada tres segundos. El hito activo se ilumina bajo el cursor y se oscurece al pulsar.
 - El primer hito abre INSTRUCCIONES al pulsar y soltar dentro del disco con el botón izquierdo. La vista provisional contiene fondo verde, marco y título. Quedan pendientes el contenido y la progresión entre fases.
-- Compilación correcta con processing-java --build. Pendiente de comprobar el halo, la mano, la pulsación, la cancelación al soltar fuera, la inactividad de los hitos bloqueados y la transición única.
+- Compilación correcta con processing-java --build. El estudiante confirmó la comprobación visual y funcional del paso 3.
+
+### Bloque 3, paso 4 · 24 de diciembre de 2026
+- Con asistencia de IA (Codex) se actualizó Juego.pde para controlar cinco fases de dos recuerdos. Solo el primer hito abre las instrucciones. Los siguientes entran directamente en RECUPERACION.
+- La futura mecánica debe llamar a registrarRecuerdoResuelto() una sola vez al terminar cada turno, también si hubo error o se agotó el tiempo. El primer turno mantiene la fase. El segundo actualiza los hitos y vuelve al camino, salvo en la quinta fase, que conduce a RESULTADO.
+- reiniciarProgreso() restablece los contadores e hitos y se usa al comenzar. La pantalla de destino se elige por separado.
+- Compilación correcta con processing-java --build. En una copia temporal se simuló la entrada inicial a RECUPERACION y se registraron diez turnos. Se comprobaron los estados de los hitos, los clics válidos, inactivos y cancelados, el acceso directo en las fases 2 a 5, el resultado y el reinicio.
+- En la interfaz se puede verificar el recorrido hasta INSTRUCCIONES. Quedan pendientes la conexión con los turnos reales y la comprobación visual de la partida completa. No se añadieron controles de prueba al proyecto.

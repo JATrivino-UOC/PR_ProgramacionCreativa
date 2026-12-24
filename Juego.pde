@@ -17,6 +17,59 @@ class Juego {
     new Hito(5, 1170, 365, 30, EstadoHito.BLOQUEADO)
   };
 
+  // La numeración de las fases empieza en 1 y los índices del array en 0.
+  private final int TOTAL_FASES = hitos.length;
+  private final int RECUERDOS_POR_FASE = 2;
+  private int faseActual;
+  private int fasesCompletadas;
+  private int recuerdosResueltosEnFase;
+
+  Juego() {
+    reiniciarProgreso();
+  }
+
+  // Restablece el recorrido sin decidir desde qué pantalla se inicia la partida.
+  void reiniciarProgreso() {
+    faseActual = 1;
+    fasesCompletadas = 0;
+    recuerdosResueltosEnFase = 0;
+    actualizarHitos();
+  }
+
+  // Al terminar el recorrido los cinco hitos quedan completados.
+  private void actualizarHitos() {
+    for (int i = 0; i < TOTAL_FASES; i++) {
+      int fase = i + 1;
+      if (fase <= fasesCompletadas) {
+        hitos[i].establecerEstado(EstadoHito.COMPLETADO);
+      } else if (fase == faseActual) {
+        hitos[i].establecerEstado(EstadoHito.ACTIVO);
+      } else {
+        hitos[i].establecerEstado(EstadoHito.BLOQUEADO);
+      }
+    }
+  }
+
+  // Llamar una vez al finalizar cada turno, tras los mensajes y animaciones.
+  // Los aciertos, errores y tiempos agotados cuentan igual para el recorrido.
+  void registrarRecuerdoResuelto() {
+    if (estado != EstadoJuego.RECUPERACION) return;
+
+    recuerdosResueltosEnFase++;
+    // Tras el primer recuerdo seguimos en recuperación para el segundo.
+    if (recuerdosResueltosEnFase < RECUERDOS_POR_FASE) return;
+
+    fasesCompletadas++;
+    if (fasesCompletadas == TOTAL_FASES) {
+      estado = EstadoJuego.RESULTADO;
+    } else {
+      faseActual++;
+      recuerdosResueltosEnFase = 0;
+      estado = EstadoJuego.CAMINO;
+    }
+    actualizarHitos();
+  }
+
   // Solo los controles interactivos de la pantalla visible muestran la mano.
   void dibujar() {
     boolean sobreControl = false;
@@ -28,12 +81,7 @@ class Juego {
       break;
     case CAMINO:
       dibujarCamino(hitos);
-      for (Hito hito : hitos) {
-        if (hito.activoBajoCursor()) {
-          sobreControl = true;
-          break;
-        }
-      }
+      sobreControl = hitos[faseActual - 1].activoBajoCursor();
       break;
     case INSTRUCCIONES:
       dibujarInstrucciones();
@@ -42,28 +90,22 @@ class Juego {
     cursor(sobreControl ? HAND : ARROW);
   }
 
-  // Cada pulsación se dirige únicamente a la pantalla visible.
+  // Solo el hito activo recibe la pulsación.
   void pulsarRaton() {
     if (estado == EstadoJuego.INICIO) {
       comenzar.pulsar();
     } else if (estado == EstadoJuego.CAMINO) {
-      for (Hito hito : hitos) {
-        hito.pulsar();
-      }
+      hitos[faseActual - 1].pulsar();
     }
   }
 
-  // Solo el primer hito abre las instrucciones en esta etapa del juego.
+  // Las instrucciones y la memorización se reservan para el primer acceso.
   void soltarRaton() {
-    if (estado == EstadoJuego.INICIO) {
-      if (comenzar.soltar()) estado = EstadoJuego.CAMINO;
-    } else if (estado == EstadoJuego.CAMINO) {
-      for (Hito hito : hitos) {
-        if (hito.soltar() && hito == hitos[0]) {
-          estado = EstadoJuego.INSTRUCCIONES;
-          return;
-        }
-      }
+    if (estado == EstadoJuego.INICIO && comenzar.soltar()) {
+      reiniciarProgreso();
+      estado = EstadoJuego.CAMINO;
+    } else if (estado == EstadoJuego.CAMINO && hitos[faseActual - 1].soltar()) {
+      estado = faseActual == 1 ? EstadoJuego.INSTRUCCIONES : EstadoJuego.RECUPERACION;
     }
   }
 }
