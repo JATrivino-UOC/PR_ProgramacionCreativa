@@ -117,6 +117,9 @@ void dibujarPergamino() {
   popStyle();
 }
 
+// Desfase vertical de la tinta de los dígitos 1 a 7 en Cormorant Garamond Bold a 23 px.
+final int[] ajusteCifras = {5, 5, 8, 7, 7, 2, 7};
+
 // La segunda línea, si existe, mantiene la sangría de la primera.
 void dibujarRegla(int numero, float y, String regla) {
   pushStyle();
@@ -128,7 +131,7 @@ void dibujarRegla(int numero, float y, String regla) {
   textAlign(CENTER, CENTER);
   textFont(fuenteNegrita, 23);
   fill(CREMA);
-  text(numero, 165, y);
+  text(numero, 165, y - ajusteCifras[numero - 1]);
 
   textAlign(LEFT, CENTER);
   textFont(fuenteTexto, 25);

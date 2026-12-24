@@ -29,7 +29,7 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Paso 4 implementado y aceptado tras las pruebas aisladas. La validación completa del avance queda pendiente de la recuperación.
 
 ## Bloque 4. Instrucciones
-- [ ] Diseño implementado y compilado. Pendiente de comprobación visual por el estudiante en Processing.
+- [ ] El estudiante verificó la composición, estética, legibilidad e interacción. Pendiente únicamente la revisión del centrado corregido de las cifras.
 - «Estoy preparado» abre la vista provisional MEMORIZACION. El temporizador de 40 segundos se integrará en el siguiente bloque.
 
 ## Bloques posteriores (pendientes)
@@ -83,4 +83,5 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 ### Bloque 4 · 24 de diciembre de 2026
 - Con asistencia de IA (Codex) se modificaron Pantallas.pde y Juego.pde. «Ayúdame a recordar» incluye la introducción y siete reglas en un pergamino dibujado en Processing. Se reutiliza Boton para acceder a «Fragmentos del pasado».
 - Compilación correcta con processing-java --build. Una prueba temporal sin ventana con las fuentes del proyecto midió las once líneas de reglas (máximo 749 px redondeado hacia arriba) y comprobó los clics cancelados, el cursor y la transición a MEMORIZACION.
-- Pendiente de revisar en pantalla el contraste, la distribución, los márgenes y la respuesta del botón. Sin temporizador, fotos ni tarjetas.
+- El estudiante validó la pantalla y solicitó ajustar la numeración. Sin temporizador, fotos ni tarjetas.
+- Con asistencia de IA (Codex) se ajustó en Pantallas.pde la altura de cada cifra según sus límites visibles en Cormorant Garamond Bold a 23 px. Se conservaron los círculos y el resto de la pantalla. Compilación correcta con processing-java --build. Pendiente de revisión visual del ajuste.
