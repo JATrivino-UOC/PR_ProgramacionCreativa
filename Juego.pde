@@ -17,31 +17,53 @@ class Juego {
     new Hito(5, 1170, 365, 30, EstadoHito.BLOQUEADO)
   };
 
-  // Solo las dos primeras pantallas están disponibles en este bloque.
+  // Solo los controles interactivos de la pantalla visible muestran la mano.
   void dibujar() {
-    boolean sobreBoton = false;
+    boolean sobreControl = false;
     switch (estado) {
     case INICIO:
       dibujarInicio();
       comenzar.dibujar();
-      sobreBoton = comenzar.bajoCursor();
+      sobreControl = comenzar.bajoCursor();
       break;
     case CAMINO:
       dibujarCamino(hitos);
+      for (Hito hito : hitos) {
+        if (hito.activoBajoCursor()) {
+          sobreControl = true;
+          break;
+        }
+      }
+      break;
+    case INSTRUCCIONES:
+      dibujarInstrucciones();
       break;
     }
-    cursor(sobreBoton ? HAND : ARROW);
+    cursor(sobreControl ? HAND : ARROW);
   }
 
-  // Las pulsaciones pertenecen únicamente a la pantalla actual.
+  // Cada pulsación se dirige únicamente a la pantalla visible.
   void pulsarRaton() {
-    if (estado == EstadoJuego.INICIO) comenzar.pulsar();
+    if (estado == EstadoJuego.INICIO) {
+      comenzar.pulsar();
+    } else if (estado == EstadoJuego.CAMINO) {
+      for (Hito hito : hitos) {
+        hito.pulsar();
+      }
+    }
   }
 
-  // La transición se realiza una sola vez al completar el clic.
+  // Solo el primer hito abre las instrucciones en esta etapa del juego.
   void soltarRaton() {
-    if (estado == EstadoJuego.INICIO && comenzar.soltar()) {
-      estado = EstadoJuego.CAMINO;
+    if (estado == EstadoJuego.INICIO) {
+      if (comenzar.soltar()) estado = EstadoJuego.CAMINO;
+    } else if (estado == EstadoJuego.CAMINO) {
+      for (Hito hito : hitos) {
+        if (hito.soltar() && hito == hitos[0]) {
+          estado = EstadoJuego.INSTRUCCIONES;
+          return;
+        }
+      }
     }
   }
 }

@@ -8,6 +8,7 @@ class Hito {
   private final int fase;
   private final float x, y, radio;
   private EstadoHito estado;
+  private boolean pulsado = false;
 
   Hito(int fase, float x, float y, float radio, EstadoHito estado) {
     this.fase = fase;
@@ -20,6 +21,24 @@ class Hito {
   // Permite cambiar el aspecto sin reconstruir el recorrido.
   void establecerEstado(EstadoHito nuevoEstado) {
     estado = nuevoEstado;
+    pulsado = false;
+  }
+
+  // Solo el disco activo responde al ratón. El halo queda fuera del área de clic.
+  boolean activoBajoCursor() {
+    return estado == EstadoHito.ACTIVO && dist(mouseX, mouseY, x, y) <= radio;
+  }
+
+  // Recuerda si el clic empezó dentro del hito.
+  void pulsar() {
+    pulsado = activoBajoCursor();
+  }
+
+  // Al soltar fuera se cancela el clic. La pulsación se consume una sola vez.
+  boolean soltar() {
+    boolean activar = pulsado && activoBajoCursor();
+    pulsado = false;
+    return activar;
   }
 
   // Dibuja el medallón y distingue las fases por su contorno y luminosidad.
@@ -45,8 +64,18 @@ class Hito {
       // El dorado sin atenuar identifica la próxima fase habilitada.
       break;
     case ACTIVO:
-      // Halo y anillo exterior para destacar la fase actual.
-      fill(DORADO, 85);
+      // Un ciclo de tres segundos mantiene el ritmo aunque varíen los FPS.
+      float intensidad = 85 + 35 * sin(TWO_PI * (millis() % 3000) / 3000.0);
+      if (activoBajoCursor()) {
+        intensidad += 40;
+        borde = PERGAMINO;
+        // El contraste simula presión sin desplazar ni redimensionar el disco.
+        if (pulsado) {
+          interior = lerpColor(MARRON, VERDE_OSCURO, 0.6);
+          borde = CREMA;
+        }
+      }
+      fill(DORADO, intensidad);
       ellipse(x, y, diametro + 26, diametro + 26);
       noFill();
       stroke(CREMA);

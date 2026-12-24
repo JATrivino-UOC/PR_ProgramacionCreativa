@@ -24,8 +24,8 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 
 ## Bloque 3. Camino de la memoria
 - [x] Fondo definitivo aportado por el estudiante en `data/fondos/camino_memoria.png` (1672 × 941).
-- [ ] Paso 2 implementado y compilado. Pendiente de comprobación visual del paisaje, marco, título y cinco hitos. Al entrar, solo el primero aparece activo. El segundo permanece bloqueado hasta la futura progresión.
-- Siguiente paso pendiente de aprobación del estudiante. Incorporar la interacción con los hitos y la navegación entre fases.
+- [x] Paso 2 verificado por el estudiante tras ajustar los cinco centros del sendero. Se mantienen los radios de 30 píxeles.
+- [ ] Paso 3 implementado y compilado. Pendiente de comprobación visual y funcional en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
@@ -62,4 +62,9 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 
 ### Bloque 3, paso 2
 - Con asistencia de IA (Codex) se creó Hito.pde y se actualizaron Configuracion.pde, Juego.pde y Pantallas.pde. El camino sustituye la vista provisional. ESPECIFICACIONES.md recoge las posiciones y los cuatro estados visuales.
-- Compilación correcta mediante processing-java --build. Pendiente de validar en Processing el contraste del título, la alineación con el sendero y la distinción entre el hito activo y los cuatro bloqueados. Sin clics ni navegación entre hitos.
+- Compilación correcta mediante processing-java --build. El estudiante validó la composición y el centrado de los hitos.
+
+### Bloque 3, paso 3
+- Con asistencia de IA (Codex) se actualizaron Hito.pde, Juego.pde y Pantallas.pde. El halo dorado oscila cada tres segundos. El hito activo se ilumina bajo el cursor y se oscurece al pulsar.
+- El primer hito abre INSTRUCCIONES al pulsar y soltar dentro del disco con el botón izquierdo. La vista provisional contiene fondo verde, marco y título. Quedan pendientes el contenido y la progresión entre fases.
+- Compilación correcta con processing-java --build. Pendiente de comprobar el halo, la mano, la pulsación, la cancelación al soltar fuera, la inactividad de los hitos bloqueados y la transición única.

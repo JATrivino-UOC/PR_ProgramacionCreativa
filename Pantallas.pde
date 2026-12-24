@@ -76,3 +76,16 @@ void dibujarCamino(Hito[] hitos) {
   }
   popStyle();
 }
+
+// Vista provisional hasta incorporar el contenido de las instrucciones.
+void dibujarInstrucciones() {
+  pushStyle();
+  imageMode(CORNER);
+  image(fondoVerde, 0, 0, width, height);
+  image(marcoPantalla, 0, 0, width, height);
+  textAlign(CENTER, CENTER);
+  textFont(fuenteTitulo, 48);
+  fill(DORADO);
+  text("Instrucciones", width / 2, 125);
+  popStyle();
+}
