@@ -1,5 +1,6 @@
 // El número pertenece a la posición del tablero, no al identificador del CSV.
 class Tarjeta {
+  private boolean visible = true;
   final int numero;
   final Recuerdo recuerdo;
   final float x, y, ancho, alto;
@@ -14,8 +15,17 @@ class Tarjeta {
     this.alto = alto;
   }
 
-  // El pie de la tarjeta deja libre toda la fotografía.
-  void dibujarCaraVisible() {
+  // Cambiar de cara conserva la posición y el recuerdo asignado.
+  void mostrar() {
+    visible = true;
+  }
+
+  void ocultar() {
+    visible = false;
+  }
+
+  // Ambas caras comparten la sombra, el marco y el fondo marrón.
+  void dibujar() {
     pushStyle();
     rectMode(CORNER);
     noStroke();
@@ -26,6 +36,20 @@ class Tarjeta {
     fill(MARRON);
     rect(x, y, ancho, alto, 7);
 
+    if (visible) dibujarCaraVisible();
+    else dibujarCaraOculta();
+    popStyle();
+  }
+
+  // El reverso solo identifica la posición de la tarjeta.
+  private void dibujarCaraOculta() {
+    textFont(fuenteTitulo, 72);
+    textAlign(CENTER, CENTER);
+    fill(CREMA);
+    text(str(numero), x + ancho / 2, y + alto / 2);
+  }
+
+  private void dibujarCaraVisible() {
     // La menor escala permite ver la foto completa, incluso si es vertical.
     float anchoFoto = ancho - 14;
     float altoFoto = alto - 48;
@@ -52,6 +76,6 @@ class Tarjeta {
     textFont(fuenteTitulo, 21);
     fill(CREMA);
     text(str(recuerdo.anio), x + ancho - 48, pie);
-    popStyle();
+
   }
 }

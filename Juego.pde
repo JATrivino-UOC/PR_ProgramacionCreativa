@@ -22,21 +22,34 @@ class Juego {
   // La numeración de las fases empieza en 1 y los índices del array en 0.
   private final int TOTAL_FASES = hitos.length;
   private final int RECUERDOS_POR_FASE = 2;
-  private int faseActual;
+  private int faseActual = 1;
   private int fasesCompletadas;
   private int recuerdosResueltosEnFase;
 
   private final Recuerdo[] recuerdos;
-  private final Tarjeta[] tarjetas;
+  private boolean primeraVista;
+  private Tarjeta[] tarjetas;
+  private final int DURACION_MEMORIA_MS = 40000;
+  private final Temporizador relojMemoria = new Temporizador(DURACION_MEMORIA_MS);
+  private final Boton terminarObservacion = new Boton(1046, 625, 320, 56, "Estoy preparado", true);
 
   Juego() {
     recuerdos = cargarRecuerdos(TOTAL_FASES * RECUERDOS_POR_FASE);
-    tarjetas = crearTarjetas();
-    reiniciarProgreso();
+
+    actualizarHitos();
   }
 
-  // Orden provisional del CSV. Cada posición recibe su propio número visible.
+  // Fisher-Yates sobre una copia para mantener intactos el CSV y sus identificadores.
   private Tarjeta[] crearTarjetas() {
+    Recuerdo[] mezcla = recuerdos.clone();
+    for (int i = mezcla.length - 1; i > 0; i--) {
+      int otro = int(random(i + 1));
+      Recuerdo temporal = mezcla[i];
+      mezcla[i] = mezcla[otro];
+      mezcla[otro] = temporal;
+    }
+
+    // Los números y las posiciones quedan fijos, solo cambia la asociación.
     int columnas = 5;
     int ancho = 216;
     int alto = 200;
@@ -46,13 +59,17 @@ class Juego {
     for (int i = 0; i < tablero.length; i++) {
       int x = margen + (i % columnas) * (ancho + espacio);
       int y = 161 + (i / columnas) * (alto + espacio);
-      tablero[i] = new Tarjeta(i + 1, recuerdos[i], x, y, ancho, alto);
+      tablero[i] = new Tarjeta(i + 1, mezcla[i], x, y, ancho, alto);
     }
     return tablero;
   }
 
   // Restablece el recorrido sin decidir desde qué pantalla se inicia la partida.
   void reiniciarProgreso() {
+    tarjetas = crearTarjetas();
+    relojMemoria.reiniciar();
+    primeraVista = true;
+    terminarObservacion.establecerHabilitado(false);
     faseActual = 1;
     fasesCompletadas = 0;
     recuerdosResueltosEnFase = 0;
@@ -93,6 +110,15 @@ class Juego {
     actualizarHitos();
   }
 
+  // Una única salida para el clic y el fin del tiempo, incluso si coinciden.
+  private void finalizarMemorizacion() {
+    if (estado != EstadoJuego.MEMORIZACION) return;
+    relojMemoria.detener();
+    terminarObservacion.establecerHabilitado(false);
+    for (Tarjeta tarjeta : tarjetas) tarjeta.ocultar();
+    estado = EstadoJuego.RECUPERACION;
+  }
+
   // Solo los controles interactivos de la pantalla visible muestran la mano.
   void dibujar() {
     boolean sobreControl = false;
@@ -112,7 +138,27 @@ class Juego {
       sobreControl = estoyPreparado.bajoCursor();
       break;
     case MEMORIZACION:
+      if (relojMemoria.haFinalizado()) {
+        finalizarMemorizacion();
+        dibujarRecuperacion(tarjetas);
+        break;
+      }
       dibujarMemorizacion(tarjetas);
+      if (tarjetas.length > 0) {
+        // Iniciar tras dibujar las fotos evita consumir tiempo en instrucciones.
+        if (primeraVista) {
+          relojMemoria.iniciar();
+          terminarObservacion.establecerHabilitado(true);
+          primeraVista = false;
+        }
+        dibujarTiempoMemoria(relojMemoria.tiempoRestante(), DURACION_MEMORIA_MS);
+
+        terminarObservacion.dibujar();
+        sobreControl = terminarObservacion.bajoCursor();
+      }
+      break;
+    case RECUPERACION:
+      dibujarRecuperacion(tarjetas);
       break;
     }
     cursor(sobreControl ? HAND : ARROW);
@@ -126,6 +172,8 @@ class Juego {
       hitos[faseActual - 1].pulsar();
     } else if (estado == EstadoJuego.INSTRUCCIONES) {
       estoyPreparado.pulsar();
+    } else if (estado == EstadoJuego.MEMORIZACION) {
+      terminarObservacion.pulsar();
     }
   }
 
@@ -138,6 +186,8 @@ class Juego {
       estado = faseActual == 1 ? EstadoJuego.INSTRUCCIONES : EstadoJuego.RECUPERACION;
     } else if (estado == EstadoJuego.INSTRUCCIONES && estoyPreparado.soltar()) {
       estado = EstadoJuego.MEMORIZACION;
+    } else if (estado == EstadoJuego.MEMORIZACION && terminarObservacion.soltar()) {
+      finalizarMemorizacion();
     }
   }
 }

@@ -11,7 +11,7 @@ CormorantGaramond-Bold.ttf
 --> Fotos aconntecicimiento
 01_torres_gemelas.jpg --> https://commons.wikimedia.org/wiki/File%3AWTC_smoking_on_9-11.jpeg
 02_euro.jpg --> https://commons.wikimedia.org/wiki/File:Euro_coins_and_banknotes.jpg
-03_crisis_financiera.jpg --> https://cafebiz.cafebizcdn.vn/162123310254002176/2022/4/18/photo-1-16502706378071736677098.jpg
+03_crisis_financiera.png --> creada por chatgpt
 04_obama.jpg --> https://commons.wikimedia.org/wiki/File:US_President_Barack_Obama_taking_his_Oath_of_Office_-_2009Jan20.jpg
 05_mundial_espana.jpg --> https://commons.wikimedia.org/wiki/File%3AFIFA_World_Cup_2010_Spain_with_cup.jpg
 06_felipe_vi.jpg --> https://commons.wikimedia.org/wiki/File%3AProclamacionfelipevi2.jpg

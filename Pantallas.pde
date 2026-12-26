@@ -163,7 +163,7 @@ void dibujarInstrucciones() {
   dibujarRegla(7, 548, "El recorrido consta de cinco fases con dos recuerdos en cada una.");
 }
 
-// La zona inferior queda libre para los controles de memorización.
+// La cuadrícula se mantiene en ambas pantallas.
 void dibujarMemorizacion(Tarjeta[] tarjetas) {
   dibujarFondoConTitulo("Fragmentos del pasado", 83);
   pushStyle();
@@ -175,8 +175,35 @@ void dibujarMemorizacion(Tarjeta[] tarjetas) {
   } else {
     text("Memoriza cada fotografía y su número", width / 2, 126);
     for (Tarjeta tarjeta : tarjetas) {
-      tarjeta.dibujarCaraVisible();
+      tarjeta.dibujar();
     }
   }
   popStyle();
+}
+
+// La barra se vacía de forma continua. El texto redondea hacia arriba.
+void dibujarTiempoMemoria(int restante, int duracion) {
+  pushStyle();
+  float aviso = constrain(1 - restante / 10000.0, 0, 1);
+  color tono = lerpColor(DORADO, ERROR, aviso);
+  textFont(fuenteTitulo, 28);
+  textAlign(CENTER, CENTER);
+  fill(lerpColor(CREMA, ERROR, aviso));
+  text(ceil(restante / 1000.0) + " s", 122, 625);
+
+  rectMode(CORNER);
+  stroke(DORADO);
+  strokeWeight(1);
+  fill(VERDE_OSCURO);
+  rect(184, 616, 656, 18, 9);
+  noStroke();
+  fill(tono);
+  rect(187, 619, 650.0 * restante / duracion, 12, 6);
+  popStyle();
+}
+
+// Vista provisional con las mismas tarjetas, ahora ocultas.
+void dibujarRecuperacion(Tarjeta[] tarjetas) {
+  dibujarFondoConTitulo("Recupera mis recuerdos", 83);
+  for (Tarjeta tarjeta : tarjetas) tarjeta.dibujar();
 }

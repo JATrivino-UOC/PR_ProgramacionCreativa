@@ -30,18 +30,19 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 
 ## Bloque 4. Instrucciones
 - [x] El estudiante dio por finalizado y verificado el bloque 4, incluido el centrado de las cifras.
-- «Estoy preparado» abre MEMORIZACION. El temporizador de 40 segundos sigue pendiente.
+- «Estoy preparado» abre MEMORIZACION. La cuenta de 40 segundos empieza al dibujar las fotografías.
 
 ## Bloque 5. Datos y fotografías
 - [x] Paso 1. El estudiante confirmó la preparación de las diez imágenes de acontecimientos históricos.
 - [x] Paso 2. Creado y validado `data/datos/recuerdos.csv` con diez registros y siete columnas.
 
-- [ ] Paso 3 implementado y comprobado en memoria. Pendiente de revisión visual del estudiante en Processing.
+- [x] Paso 3 completado por el estudiante, incluida la sustitución de la imagen de 2008.
+- [ ] Paso 4 implementado y probado en memoria. Pendiente de revisión visual y funcional del estudiante en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
 - Documentación de la autoría, procedencia y licencias de las fotografías.
-- Asignación aleatoria, temporizador de 40 s y volteo de las tarjetas.
+- Animación del cambio de cara de las tarjetas. El cambio actual es inmediato.
 - Recuperación, orden aleatorio de recuerdos, cinco fases, ayuda global, temporizador, resultado por recuerdo.
 - Animación de tarjetas y física; partículas; difuminado progresivo.
 - Resultado final y reinicio.
@@ -106,3 +107,10 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 ### Bloque 5, paso 3 · Sustitución de la imagen de 2008 · 26 de diciembre de 2026
 - El registro 3 (Crisis financiera, 2008) utiliza `data/acontecimientos/03_crisis_financiera.png`. Es una composición visual generada mediante IA con ChatGPT y no constituye una fotografía histórica original.
 - Con asistencia de Codex se actualizó únicamente el nombre de la imagen en el CSV y se registró su procedencia en ESPECIFICACIONES.md. Compilación correcta con processing-java --build. La prueba de renderizado en memoria verificó la carga de las diez imágenes, sus proporciones, los números y los años.
+
+### Bloque 5, paso 4 · 26 de diciembre de 2026
+- Con asistencia de IA (Codex) se creó Temporizador.pde y se actualizaron Juego.pde, Tarjeta.pde y Pantallas.pde. Al comenzar se mezcla una copia de los recuerdos mediante Fisher-Yates. Los números y las posiciones permanecen fijos durante toda la partida.
+- El reloj usa millis() y arranca al dibujar las fotografías. La barra y los segundos cambian gradualmente a rojo durante los últimos diez segundos. El botón y el vencimiento comparten una única salida que detiene el reloj y oculta las tarjetas. RECUPERACION muestra provisionalmente el título y los números.
+- Compilación correcta mediante processing-java --build. Una prueba temporal sin ventana produjo 100 repartos distintos con los diez ID sin repeticiones y conservó el orden de los datos. Se revisaron las dos vistas renderizadas.
+- Con millis() simulado se comprobaron la pausa, reanudación, ampliación y reinicio, la salida anticipada y el límite de 39 999 a 40 000 ms, también al mantener pulsado el botón. En los tres recorridos se conservó el tablero al simular el avance a la segunda fase.
+- Pendiente de validación por el estudiante con el reloj real. Sin selección de tarjetas, preguntas, ayudas ni animaciones de recuperación.
