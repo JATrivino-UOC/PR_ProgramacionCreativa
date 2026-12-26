@@ -236,6 +236,24 @@ class Tarjeta {
     popStyle();
   }
 
+  // Se aplica el mismo ajuste proporcional al dibujar y al emitir luces.
+  private float escalaFoto(float anchoFoto, float altoFoto) {
+    PImage foto = recuerdo.fotografia;
+    return min(anchoFoto / foto.width, altoFoto / foto.height);
+  }
+
+  // Con la tarjeta ampliada, el pie y los márgenes dejan una ventana
+  // de 306 × 192. Solo se eligen puntos de la imagen, con margen para el núcleo.
+  PVector puntoEnFotografia() {
+    PImage foto = recuerdo.fotografia;
+    float altoFoto = tamano.y - 48;
+    float escala = escalaFoto(tamano.x - 14, altoFoto);
+    float mitadX = foto.width * escala / 2 - 4;
+    float mitadY = foto.height * escala / 2 - 4;
+    float centroY = posicion.y - tamano.y / 2 + 7 + altoFoto / 2;
+    return new PVector(posicion.x + random(-mitadX, mitadX), centroY + random(-mitadY, mitadY));
+  }
+
   // El pie compacto deja más espacio a la fotografía durante el acierto.
   private void dibujarCaraVisible(float x, float y, float ancho, float alto) {
     boolean compacta = alto == altoRec;
@@ -246,7 +264,7 @@ class Tarjeta {
     fill(VERDE_OSCURO);
     rect(x + 7, y + 7, anchoFoto, altoFoto);
     PImage foto = recuerdo.fotografia;
-    float escala = min(anchoFoto / foto.width, altoFoto / foto.height);
+    float escala = escalaFoto(anchoFoto, altoFoto);
     imageMode(CENTER);
     image(foto, x + ancho / 2, y + 7 + altoFoto / 2, foto.width * escala, foto.height * escala);
 

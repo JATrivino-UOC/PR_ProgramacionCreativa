@@ -48,12 +48,13 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 
 ## Bloque 7. Animaciones
 - [x] Paso 1. Volteo verificado por el estudiante.
-- [ ] Paso 2. Movimiento físico y vibración implementados y probados en memoria. Pendiente de revisión visual y funcional del estudiante en Processing.
+- [x] Paso 2. Desplazamiento, muelle amortiguado y vibración verificados por el estudiante.
+- [ ] Paso 3. Partículas luminosas implementadas y probadas en memoria. Pendiente de validación visual y funcional del estudiante en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
 - Documentación de la autoría, procedencia y licencias de las fotografías.
-- Animación de tarjetas y física; partículas; difuminado progresivo.
+- Sincronizar la recuperación del retrato y el porcentaje con la llegada de las partículas.
 - Resultado final y reinicio.
 - Música y efectos sonoros.
 - Pruebas de flujo completo, tiempos agotados, ayuda, errores, aciertos, reinicio y límites de interacción.
@@ -166,7 +167,7 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Con asistencia de IA (Codex) se modificaron Tarjeta.pde y Juego.pde. Cada giro dura 800 ms según millis(). Se escala en horizontal alrededor del centro con el valor absoluto del coseno y un mínimo de 0,001. La cara cambia a los 400 ms.
 - Al finalizar la observación, las diez tarjetas comparten el instante de inicio. El reloj de recuperación arranca al presentar el primer relato tras el cierre. En un acierto se actualiza la memoria de inmediato, se revela la foto, se mantiene visible 1500 ms y se oculta antes de avanzar. Los errores conservan el aviso rojo sin giro.
 - Compilación correcta con processing-java --build. En pruebas temporales de Processing sin ventana se completaron las cinco fases con 10, 0 y 5 aciertos. Se probaron ambas salidas de memorización, centro y altura constantes, caras a 399 y 400 ms, escala a 800 ms, bloqueo de pista y clics, relojes detenidos, borde verde y avance único.
-- Pendiente de comprobar la fluidez y duración percibida en la ventana real. No se incorporaron desplazamientos, vibración, física, partículas ni sonido.
+- Volteo validado por el estudiante en Processing.
 
 ### Bloque 7, paso 2 · 27 de diciembre de 2026
 - Con asistencia de IA (Codex) se modificaron Tarjeta.pde y Juego.pde. La tarjeta acertada se dibuja una sola vez en primer plano. Viaja al centro (640, 360), crece de 140 × 103 a 320 × 240 px y gira. Tras estabilizarse y completar el giro se muestra durante 1500 ms. El regreso físico y el cierre terminan antes de avanzar. Memoria y retrato siguen actualizándose al acertar.
@@ -175,3 +176,11 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Al estar posición y tamaño a 0,25 px o menos del objetivo y sus velocidades a 2,5 px/s o menos, se fijan los valores exactos y se anulan las velocidades. Límite de seguridad de 2500 ms por trayecto. Cada partida crea tarjetas nuevas en reposo.
 - Compilación correcta con processing-java --build. Pruebas temporales con las diez casillas a 30, 60 y 120 FPS simulados. Se contrastaron los pasos de integración, oscilaciones decrecientes, límites de ventana, estabilidad y retorno exacto. Vibración máxima observada de 3,9 px. Tres partidas con 10, 0 y 5 aciertos llegaron a RESULTADO. Se comprobaron los relojes, bloqueos, marcos, giros, imágenes y progresión.
 - Pendiente de valorar la fluidez real, el sobrepaso y la vibración en Processing antes de avanzar al paso 3.
+
+### Bloque 7, paso 3 · 27 de diciembre de 2026
+- Con asistencia de IA (Codex) se creó Particula.pde y se actualizaron Juego.pde y Tarjeta.pde. Una vez estabilizada y abierta la tarjeta acertada, se programa una única emisión de 45 luces separadas por 10 ms (440 ms entre la primera y la última). Nacen dentro de la foto ajustada, con 4 px de margen, y convergen hacia (250, 334) con variación de ±12 px por eje.
+- Posición, velocidad, aceleración y objetivo son vectores. Con masa unidad se aplica una atracción de 2200 px/s² en la dirección actual del destino y un rozamiento proporcional a la velocidad de 2,2 s⁻¹. Velocidad inicial en X de −95 a 35 px/s y en Y de −115 a 115 px/s, con límite de 690 px/s. Euler semiimplícito con pasos de 1/120 s según millis().
+- Núcleos de 2 a 6 px en dorado, amarillo #FFE08A y crema. Opacidad máxima de 165 a 230 sobre 255. Dos halos de 4 y 2,3 veces el diámetro al 8 % y 21 % de opacidad relativa. Entrada de 90 ms, atenuación en los últimos 95 px antes del radio de llegada de 14 px o en los últimos 180 ms de vida.
+- Vida máxima individual de 1350 ms desde la emisión. La tarjeta espera al menos 1500 ms y hasta que se vacíe la colección, con límite de seguridad de 1900 ms. Se retiran las luces en orden inverso y se limpia la colección al reiniciar. El retrato y el porcentaje aún cambian al acertar.
+- Compilación correcta con processing-java --build. Tres partidas con reloj y ratón simulados llegaron a RESULTADO con 10, 0 y 5 aciertos. Las 675 partículas llegaron atenuadas al destino. Se comprobaron los orígenes, tiempos, bloqueo de interacción, retorno de las tarjetas, progresión, ausencia de emisión al fallar, usar pista o agotar el tiempo y limpieza al reiniciar durante una emisión.
+- Pendiente de valorar la fluidez, intensidad y duración en la ventana real antes del paso 4.

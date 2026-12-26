@@ -48,6 +48,11 @@ class Juego {
   private EstadoTurno turno = EstadoTurno.POR_PRESENTAR;
   private boolean pistaUsada;
   private boolean pistaVisible;
+  private final int CANTIDAD_PARTICULAS = 45;
+  private final int INTERVALO_EMISION_MS = 10;
+  private final int LIMITE_EFECTO_MS = 1900;
+  private final PVector centroRetrato = new PVector(250, 334);
+  private final ArrayList<Particula> particulas = new ArrayList<Particula>();
   private int inicioRespuesta;
   private final int DURACION_RESPUESTA_MS = 1500;
   private boolean primeraVista;
@@ -110,6 +115,7 @@ class Juego {
     aciertos = 0;
     personaje.actualizarRecuperacion(porcentajeMemoria());
     turno = EstadoTurno.POR_PRESENTAR;
+    particulas.clear();
     inicioRespuesta = 0;
     solicitarPista.establecerTexto("Solicitar pista");
     pistaUsada = false;
@@ -289,6 +295,27 @@ class Juego {
     iniciarAviso(EstadoTurno.TIEMPO_AGOTADO);
   }
 
+  // Solo se ejecuta en la transición del viaje de ida a la exposición.
+  private void emitirParticulas() {
+    for (int i = 0; i < CANTIDAD_PARTICULAS; i++) {
+      int instante = inicioRespuesta + i * INTERVALO_EMISION_MS;
+      particulas.add(new Particula(seleccionada.puntoEnFotografia(), centroRetrato, instante));
+    }
+  }
+
+  // El recorrido inverso permite borrar sin saltar elementos.
+  private void actualizarParticulas(int ahora) {
+    if (ahora - inicioRespuesta >= LIMITE_EFECTO_MS) {
+      particulas.clear();
+      return;
+    }
+    for (int i = particulas.size() - 1; i >= 0; i--) {
+      Particula luz = particulas.get(i);
+      luz.actualizar(ahora);
+      if (luz.finalizada()) particulas.remove(i);
+    }
+  }
+
   // Acierto: giro de apertura, exposición completa y giro de cierre.
   // Los errores y vencimientos conservan únicamente su aviso de 1,5 segundos.
   private void actualizarRespuesta() {
@@ -305,10 +332,13 @@ class Juego {
       if (!seleccionada.volteoFinalizado() || !seleccionada.movimientoFinalizado()) return;
       if (turno == EstadoTurno.REVELANDO) {
         iniciarAviso(EstadoTurno.RESPUESTA);
+        emitirParticulas();
         return;
       }
     } else {
-      if (ahora - inicioRespuesta < DURACION_RESPUESTA_MS) return;
+      // El regreso exige tanto la exposición mínima como el fin de las luces.
+      if (!particulas.isEmpty()) actualizarParticulas(ahora);
+      if (ahora - inicioRespuesta < DURACION_RESPUESTA_MS || !particulas.isEmpty()) return;
       if (seleccionada != null && recuperada(seleccionada)) {
         turno = EstadoTurno.OCULTANDO;
         seleccionada.iniciarViaje(false, ahora);
@@ -343,6 +373,8 @@ class Juego {
     if (seleccionada != null) {
       seleccionada.dibujarRecuperacion(recuperada(seleccionada), true, false, false);
     }
+    // Última capa, por encima de la tarjeta y del retrato.
+    for (Particula luz : particulas) luz.dibujar();
     return encima != null || solicitarPista.bajoCursor();
   }
 
