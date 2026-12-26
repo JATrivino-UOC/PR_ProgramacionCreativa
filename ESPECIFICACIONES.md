@@ -15,7 +15,7 @@ Referencias: Strange Horticulture (estética, interfaz y paleta cromática) y Be
 - Resolución aprobada: 1280 × 720 (16:9).
 
 ## 3. Mecánica definitiva
-1. Diez fotografías de acontecimientos históricos fijos, siempre las mismas. Cada partida asigna aleatoriamente cada acontecimiento a un número único del 1 al 10. Los números se muestran en posiciones fijas, en dos filas de cinco (1–5 y 6–10). El jugador memoriza la asociación foto–número; no se ordenan acontecimientos cronológicamente.
+1. Diez imágenes de acontecimientos históricos fijos, siempre las mismas. Cada partida asigna aleatoriamente cada acontecimiento a un número único del 1 al 10. Los números se muestran en posiciones fijas, en dos filas de cinco (1–5 y 6–10). El jugador memoriza la asociación foto–número; no se ordenan acontecimientos cronológicamente.
 2. Observación durante un máximo de 40 segundos. Se muestran fotografía, número y año. Existe un botón para terminar antes («Estoy preparado» o equivalente). Al terminar, las tarjetas se voltean y solo muestran su número. No se puede volver a la pantalla de observación durante la partida.
 3. Cinco fases, cada una con dos recuerdos independientes, uno detrás de otro. Los diez recuerdos aparecen en orden aleatorio, sin repetirlos, independientemente de la cronología y de la numeración asignada.
 4. Cada turno presenta un recuerdo personal del personaje. El jugador identifica el acontecimiento relacionado y recuerda qué número tenía. Selecciona una tarjeta mediante un clic. Un único intento por recuerdo. Límite de respuesta: 30 segundos. Al seleccionar se detiene el temporizador durante las animaciones.
@@ -25,7 +25,7 @@ Referencias: Strange Horticulture (estética, interfaz y paleta cromática) y Be
 8. Error: marco rojizo y vibración. No revelar la imagen incorrecta. La tarjeta regresa a su posición con su número, y sigue disponible para futuros recuerdos si no estaba recuperada. Sin incremento de recuperación. No hay reintento.
 9. Tiempo agotado: recuerdo no recuperado, mensaje breve del personaje y paso al siguiente; sin cambio del retrato ni de la recuperación.
 10. Tras el primer recuerdo de una fase, pasar automáticamente al segundo una vez terminadas las animaciones y mensajes. Tras el segundo, regresar al camino y habilitar el siguiente hito; el jugador pulsa manualmente para entrar. Sin límite temporal en el camino. Avance por las fases independiente de los aciertos. Tras el quinto hito completado, mostrar el resultado final (la transición exacta puede ajustarse con el usuario).
-11. Resultado global: 10 % por recuerdo acertado, de 0 a 100 %. No usar puntuación competitiva, ni mensajes de victoria/derrota. Mostrar retrato con nitidez correspondiente a los aciertos, porcentaje, reflexión del personaje y las diez fotografías originales con número y año, con marco verde para las recuperadas y rojizo para las no recuperadas. Botones «Volver a jugar» y «Salir». Nueva partida reinicia todos los estados, ayuda, tiempos y asignaciones aleatorias.
+11. Resultado global: 10 % por recuerdo acertado, de 0 a 100 %. No usar puntuación competitiva, ni mensajes de victoria/derrota. Mostrar retrato con nitidez correspondiente a los aciertos, porcentaje, reflexión del personaje y las diez imágenes del juego con número y año, con marco verde para las recuperadas y rojizo para las no recuperadas. Botones «Volver a jugar» y «Salir». Nueva partida reinicia todos los estados, ayuda, tiempos y asignaciones aleatorias.
 
 ## 4. Estados y pantallas
 - INICIO: título, frase «Nuestros recuerdos nos hacen quienes somos.», retrato completamente difuminado y botón «Comenzar».
@@ -56,6 +56,8 @@ Datos aprobados (ID interno permanente independiente del número aleatorio):
 | 8 | 2020 | Pandemia de COVID-19 | 34 | Recuerdo pasar semanas encerrado en casa con mis hijos. Intentábamos explicarles por qué no podían salir a jugar con sus amigos. | Todas las tardes salíamos al balcón a aplaudir a los sanitarios. |
 | 9 | 2021 | Erupción volcánica de La Palma | 35 | Mis hijos me preguntaban cómo era posible que aquellas personas tuvieran que abandonar sus casas sin saber si podrían regresar algún día. | La lava avanzaba por una de las islas Canarias. |
 | 10 | 2022 | Invasión rusa de Ucrania | 36 | Recuerdo que en el colegio de mis hijos organizaron una recogida de alimentos y ropa para familias que habían tenido que abandonar su país. | Muchas de aquellas familias huían de la invasión rusa. |
+
+El registro 3 (Crisis financiera, 2008) utiliza `data/acontecimientos/03_crisis_financiera.png`. Es una composición visual generada mediante IA con ChatGPT y no constituye una fotografía histórica original.
 
 El archivo `data/datos/recuerdos.csv` contiene diez registros en UTF-8 con la cabecera `id,anio,acontecimiento,edad,imagen,recuerdo,pista`. El separador es la coma y los textos se delimitan con comillas dobles. El campo `imagen` identifica el archivo en `data/acontecimientos/`. Revisar ambigüedad de recuerdos 3, 4 y 10 durante pruebas. Fotografías reconocibles y con procedencia/licencia documentada; evitar imágenes gráficas. 
 

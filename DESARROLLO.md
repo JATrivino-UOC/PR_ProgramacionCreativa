@@ -33,7 +33,7 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - «Estoy preparado» abre MEMORIZACION. El temporizador de 40 segundos sigue pendiente.
 
 ## Bloque 5. Datos y fotografías
-- [x] Paso 1. El estudiante confirmó la preparación de las diez fotografías históricas.
+- [x] Paso 1. El estudiante confirmó la preparación de las diez imágenes de acontecimientos históricos.
 - [x] Paso 2. Creado y validado `data/datos/recuerdos.csv` con diez registros y siete columnas.
 
 - [ ] Paso 3 implementado y comprobado en memoria. Pendiente de revisión visual del estudiante en Processing.
@@ -98,7 +98,11 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Carga comprobada en el paso 3.
 
 ### Bloque 5, paso 3 · 26 de diciembre de 2026
-- Con asistencia de IA (Codex) se crearon Recuerdo.pde y Tarjeta.pde y se actualizaron Juego.pde y Pantallas.pde. Al construir Juego en setup se cargan la tabla con cabecera y las diez fotografías una sola vez. Los errores se detallan en consola.
+- Con asistencia de IA (Codex) se crearon Recuerdo.pde y Tarjeta.pde y se actualizaron Juego.pde y Pantallas.pde. Al construir Juego en setup se cargan la tabla con cabecera y las diez imágenes una sola vez. Los errores se detallan en consola.
 - Orden provisional del CSV. El número de cada posición es independiente del ID. Tarjetas de 216 × 200 px, separación de 13 px. Esquinas superiores izquierdas en x = 74, 303, 532, 761 y 990, con y = 161 y 374. Fotos completas en un área de 202 × 152 px.
-- Compilación correcta con processing-java --build. Una prueba temporal de Processing sin ventana accedió a MEMORIZACION mediante clics simulados y verificó las diez imágenes, sus proporciones, números y años. Pendiente de revisión en la ventana del estudiante, especialmente la foto vertical y los márgenes.
+- Compilación correcta con processing-java --build. Una prueba temporal de Processing sin ventana accedió a MEMORIZACION mediante clics simulados y verificó las diez imágenes, sus proporciones, números y años. Pendiente de revisión en la ventana del estudiante, especialmente el encuadre y los márgenes.
 - Se reserva la zona inferior para futuros controles. Sin aleatorización, temporizador, interacción, ocultación, volteo ni paso desde MEMORIZACION a RECUPERACION.
+
+### Bloque 5, paso 3 · Sustitución de la imagen de 2008 · 26 de diciembre de 2026
+- El registro 3 (Crisis financiera, 2008) utiliza `data/acontecimientos/03_crisis_financiera.png`. Es una composición visual generada mediante IA con ChatGPT y no constituye una fotografía histórica original.
+- Con asistencia de Codex se actualizó únicamente el nombre de la imagen en el CSV y se registró su procedencia en ESPECIFICACIONES.md. Compilación correcta con processing-java --build. La prueba de renderizado en memoria verificó la carga de las diez imágenes, sus proporciones, los números y los años.
