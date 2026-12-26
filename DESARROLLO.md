@@ -44,12 +44,14 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Paso 2. Presentación aleatoria verificada por el estudiante.
 - [x] Paso 3. Selección de tarjetas y resultados verificados por el estudiante.
 - [x] Paso 4 verificado por el estudiante, incluidas las correcciones de los relojes y la pista.
-- [ ] Paso 5 implementado y probado de forma aislada. Pendiente de revisión visual y funcional del estudiante.
+- [x] Paso 5 verificado por el estudiante. Bloque 6 completado.
+
+## Bloque 7. Animaciones
+- [ ] Paso 1 implementado y probado con reloj simulado. Pendiente de revisión visual y funcional del estudiante en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
 - Documentación de la autoría, procedencia y licencias de las fotografías.
-- Animación del cambio de cara de las tarjetas. El cambio actual es inmediato.
 - Animación de tarjetas y física; partículas; difuminado progresivo.
 - Resultado final y reinicio.
 - Música y efectos sonoros.
@@ -158,3 +160,9 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Al acertar y al reiniciar se llama a Personaje.actualizarRecuperacion(). La clase existente calcula el nivel entre 38 y 0 a partir del original y evita repetir el filtro. La actualización es inmediata. El aviso conserva sus 1500 ms.
 - Compilación correcta mediante processing-java --build. Tres partidas con clics y reloj simulados terminaron con 0, 5 y 10 aciertos. Se comprobaron los incrementos de 10 puntos, los píxeles de la barra, los once niveles distintos, los errores, los vencimientos, la pista, los clics repetidos y los cambios de fase. Al 100 % se usa el original intacto.
 - Tras reiniciar el progreso y simular el regreso a INICIO, el retrato coincidió con la vista inicial en las tres pruebas. Sigue pendiente la interfaz definitiva de RESULTADO. No se añadieron controles de prueba al proyecto.
+
+### Bloque 7, paso 1 · 26 de diciembre de 2026
+- Con asistencia de IA (Codex) se modificaron Tarjeta.pde y Juego.pde. Cada giro dura 800 ms según millis(). Se escala en horizontal alrededor del centro con el valor absoluto del coseno y un mínimo de 0,001. La cara cambia a los 400 ms.
+- Al finalizar la observación, las diez tarjetas comparten el instante de inicio. El reloj de recuperación arranca al presentar el primer relato tras el cierre. En un acierto se actualiza la memoria de inmediato, se revela la foto, se mantiene visible 1500 ms y se oculta antes de avanzar. Los errores conservan el aviso rojo sin giro.
+- Compilación correcta con processing-java --build. En pruebas temporales de Processing sin ventana se completaron las cinco fases con 10, 0 y 5 aciertos. Se probaron ambas salidas de memorización, centro y altura constantes, caras a 399 y 400 ms, escala a 800 ms, bloqueo de pista y clics, relojes detenidos, borde verde y avance único.
+- Pendiente de comprobar la fluidez y duración percibida en la ventana real. No se incorporaron desplazamientos, vibración, física, partículas ni sonido.

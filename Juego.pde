@@ -10,7 +10,7 @@ enum ResultadoRecuerdo {
 
 // El reloj solo corre mientras el jugador puede responder.
 enum EstadoTurno {
-  POR_PRESENTAR, EN_CURSO, RESPUESTA, TIEMPO_AGOTADO
+  POR_PRESENTAR, EN_CURSO, REVELANDO, RESPUESTA, OCULTANDO, TIEMPO_AGOTADO
 }
 
 // Coordina la pantalla activa y dirige las entradas del ratón.
@@ -51,6 +51,7 @@ class Juego {
   private int inicioRespuesta;
   private final int DURACION_RESPUESTA_MS = 1500;
   private boolean primeraVista;
+  private boolean cerrandoMemorizacion;
   private Tarjeta[] tarjetas;
   private final Boton solicitarPista = new Boton(1069, 625, 258, 54, "Solicitar pista", false);
   private final int DURACION_MEMORIA_MS = 40000;
@@ -119,6 +120,7 @@ class Juego {
     seleccionada = null;
     relojMemoria.reiniciar();
     primeraVista = true;
+    cerrandoMemorizacion = false;
     terminarObservacion.establecerHabilitado(false);
     faseActual = 1;
     fasesCompletadas = 0;
@@ -162,11 +164,28 @@ class Juego {
 
   // Una única salida para el clic y el fin del tiempo, incluso si coinciden.
   private void finalizarMemorizacion() {
-    if (estado != EstadoJuego.MEMORIZACION) return;
+    if (estado != EstadoJuego.MEMORIZACION || cerrandoMemorizacion) return;
+    cerrandoMemorizacion = true;
     relojMemoria.detener();
     terminarObservacion.establecerHabilitado(false);
-    for (Tarjeta tarjeta : tarjetas) tarjeta.ocultar();
-    estado = EstadoJuego.RECUPERACION;
+    int ahora = millis();
+    for (Tarjeta tarjeta : tarjetas) tarjeta.iniciarVolteo(false, ahora);
+  }
+
+  // Solo se cambia de pantalla cuando todas han recuperado su anchura.
+  private void actualizarMemorizacion() {
+    if (!cerrandoMemorizacion && relojMemoria.haFinalizado()) finalizarMemorizacion();
+    if (!cerrandoMemorizacion) return;
+    int ahora = millis();
+    boolean terminado = true;
+    for (Tarjeta tarjeta : tarjetas) {
+      tarjeta.actualizarVolteo(ahora);
+      if (!tarjeta.volteoFinalizado()) terminado = false;
+    }
+    if (terminado) {
+      cerrandoMemorizacion = false;
+      estado = EstadoJuego.RECUPERACION;
+    }
   }
 
   // Consultar el turno no consume el recuerdo ni modifica la secuencia.
@@ -219,10 +238,15 @@ class Juego {
       aciertos++;
       // El retrato solo cambia al acertar o al reiniciar, nunca en draw().
       personaje.actualizarRecuperacion(porcentajeMemoria());
+      // La recuperación sigue siendo inmediata. La exposición empieza al terminar el giro.
+      solicitarPista.establecerHabilitado(false);
+      turno = EstadoTurno.REVELANDO;
+      elegida.iniciarVolteo(true, millis());
+      return;
     } else {
       resultados.put(actual.id, ResultadoRecuerdo.NO_RECUPERADO);
     }
-    // El cálculo del filtro no consume tiempo del aviso visual.
+    // Un error solo muestra el borde rojo, sin girar la tarjeta.
     iniciarAviso(EstadoTurno.RESPUESTA);
   }
 
@@ -264,14 +288,33 @@ class Juego {
     iniciarAviso(EstadoTurno.TIEMPO_AGOTADO);
   }
 
-  // El mismo intervalo de respuesta sirve para acierto, error y tiempo agotado.
+  // Acierto: giro de apertura, exposición completa y giro de cierre.
+  // Los errores y vencimientos conservan únicamente su aviso de 1,5 segundos.
   private void actualizarRespuesta() {
     if (turno == EstadoTurno.POR_PRESENTAR) return;
     if (turno == EstadoTurno.EN_CURSO) {
       if (relojRecuperacion.haFinalizado()) agotarTiempo();
       return;
     }
-    if (millis() - inicioRespuesta < DURACION_RESPUESTA_MS) return;
+
+    int ahora = millis();
+    if (turno == EstadoTurno.REVELANDO || turno == EstadoTurno.OCULTANDO) {
+      seleccionada.actualizarVolteo(ahora);
+      if (!seleccionada.volteoFinalizado()) return;
+      if (turno == EstadoTurno.REVELANDO) {
+        iniciarAviso(EstadoTurno.RESPUESTA);
+        return;
+      }
+    } else {
+      if (ahora - inicioRespuesta < DURACION_RESPUESTA_MS) return;
+      if (seleccionada != null && recuperada(seleccionada)) {
+        turno = EstadoTurno.OCULTANDO;
+        seleccionada.iniciarVolteo(false, ahora);
+        return;
+      }
+    }
+
+    // Una sola salida para registrar el turno y preparar el siguiente.
     turno = EstadoTurno.POR_PRESENTAR;
     seleccionada = null;
     pistaVisible = false;
@@ -298,6 +341,7 @@ class Juego {
 
   // Solo los controles interactivos de la pantalla visible muestran la mano.
   void dibujar() {
+    if (estado == EstadoJuego.MEMORIZACION) actualizarMemorizacion();
     if (estado == EstadoJuego.RECUPERACION) actualizarRespuesta();
     boolean sobreControl = false;
     switch (estado) {
@@ -316,11 +360,6 @@ class Juego {
       sobreControl = estoyPreparado.bajoCursor();
       break;
     case MEMORIZACION:
-      if (relojMemoria.haFinalizado()) {
-        finalizarMemorizacion();
-        sobreControl = mostrarRecuperacion();
-        break;
-      }
       dibujarMemorizacion(tarjetas);
       if (tarjetas.length > 0) {
         // Iniciar tras dibujar las fotos evita consumir tiempo en instrucciones.

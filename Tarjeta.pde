@@ -1,6 +1,11 @@
 // El número pertenece a la posición del tablero, no al identificador del CSV.
 class Tarjeta {
   private boolean visible = true;
+  private final int DURACION_VOLTEO_MS = 800;
+  private int inicioVolteo;
+  private boolean girando;
+  private boolean destinoVisible;
+  private float escalaHorizontal = 1;
   // Geometría compartida por el dibujo y la detección en recuperación.
   private final float rx, ry;
   private final float anchoRec = 140, altoRec = 103;
@@ -20,25 +25,53 @@ class Tarjeta {
     this.alto = alto;
   }
 
-  // Cambiar de cara conserva la posición y el recuerdo asignado.
-  void mostrar() {
-    visible = true;
+  // Compartir el instante de inicio sincroniza las tarjetas de memorización.
+  void iniciarVolteo(boolean mostrarFoto, int ahora) {
+    if (girando || visible == mostrarFoto) return;
+    inicioVolteo = ahora;
+    destinoVisible = mostrarFoto;
+    girando = true;
   }
 
-  void ocultar() {
-    visible = false;
-  }
-
-  // Ambas caras comparten la sombra, el marco y el fondo marrón.
-  void dibujar() {
-    if (!visible) {
-      dibujarReverso(x, y, ancho, alto);
-      return;
+  // El valor absoluto evita que la segunda cara aparezca reflejada.
+  void actualizarVolteo(int ahora) {
+    if (!girando) return;
+    float progreso = constrain((ahora - inicioVolteo) / float(DURACION_VOLTEO_MS), 0, 1);
+    if (progreso >= 0.5) visible = destinoVisible;
+    escalaHorizontal = max(0.001, abs(cos(PI * progreso)));
+    if (progreso >= 1) {
+      escalaHorizontal = 1;
+      girando = false;
     }
+  }
+
+  boolean volteoFinalizado() {
+    return !girando;
+  }
+
+  // Escalar desde el centro mantiene la altura y las coordenadas originales.
+  private void aplicarVolteo(float x, float y, float ancho, float alto) {
+    if (!girando) return;
+    float centroX = x + ancho / 2;
+    float centroY = y + alto / 2;
+    translate(centroX, centroY);
+    scale(escalaHorizontal, 1);
+    translate(-centroX, -centroY);
+  }
+
+  // El marco, la sombra y el contenido giran juntos.
+  void dibujar() {
+    pushMatrix();
+    aplicarVolteo(x, y, ancho, alto);
     pushStyle();
-    dibujarMarco(x, y, ancho, alto);
-    dibujarCaraVisible(x, y, ancho, alto);
+    if (visible) {
+      dibujarMarco(x, y, ancho, alto);
+      dibujarCaraVisible(x, y, ancho, alto);
+    } else {
+      dibujarReverso(x, y, ancho, alto);
+    }
     popStyle();
+    popMatrix();
   }
 
   // El marco se adapta al espacio de cada pantalla.
@@ -75,7 +108,9 @@ class Tarjeta {
   // Solo un acierto reciente descubre la imagen. El verde permanece después.
   void dibujarRecuperacion(boolean recuperada, boolean elegida, boolean encima, boolean pulsada) {
     pushStyle();
-    if (recuperada && elegida) {
+    pushMatrix();
+    aplicarVolteo(rx, ry, anchoRec, altoRec);
+    if (visible && recuperada && elegida) {
       dibujarMarco(rx, ry, anchoRec, altoRec);
       dibujarCaraVisible(rx, ry, anchoRec, altoRec);
     } else {
@@ -96,6 +131,7 @@ class Tarjeta {
       strokeWeight(2);
       rect(rx, ry, anchoRec, altoRec, 7);
     }
+    popMatrix();
     popStyle();
   }
 
