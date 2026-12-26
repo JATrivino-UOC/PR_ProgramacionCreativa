@@ -27,6 +27,7 @@ class Juego {
   private int recuerdosResueltosEnFase;
 
   private final Recuerdo[] recuerdos;
+  private Recuerdo[] ordenRecuerdos;
   private boolean primeraVista;
   private Tarjeta[] tarjetas;
   private final Boton solicitarPista = new Boton(1069, 625, 258, 54, "Solicitar pista", false);
@@ -41,7 +42,7 @@ class Juego {
   }
 
   // Fisher-Yates sobre una copia para mantener intactos el CSV y sus identificadores.
-  private Tarjeta[] crearTarjetas() {
+  private Recuerdo[] mezclarRecuerdos() {
     Recuerdo[] mezcla = recuerdos.clone();
     for (int i = mezcla.length - 1; i > 0; i--) {
       int otro = int(random(i + 1));
@@ -50,7 +51,11 @@ class Juego {
       mezcla[otro] = temporal;
     }
 
-    // Los números y las posiciones quedan fijos, solo cambia la asociación.
+    return mezcla;
+  }
+
+  // Los números y las posiciones quedan fijos, solo cambia la asociación.
+  private Tarjeta[] crearTarjetas(Recuerdo[] mezcla) {
     int columnas = 5;
     int ancho = 216;
     int alto = 200;
@@ -67,7 +72,9 @@ class Juego {
 
   // Restablece el recorrido sin decidir desde qué pantalla se inicia la partida.
   void reiniciarProgreso() {
-    tarjetas = crearTarjetas();
+    // Dos repartos independientes, una sola vez al comenzar cada partida.
+    tarjetas = crearTarjetas(mezclarRecuerdos());
+    ordenRecuerdos = mezclarRecuerdos();
     relojMemoria.reiniciar();
     primeraVista = true;
     terminarObservacion.establecerHabilitado(false);
@@ -120,12 +127,28 @@ class Juego {
     estado = EstadoJuego.RECUPERACION;
   }
 
-  // El sexto registro permite comprobar el espacio con el texto más largo.
+  // Consultar el turno no consume el recuerdo ni modifica la secuencia.
+  Recuerdo obtenerRecuerdoActual() {
+    if (estado != EstadoJuego.RECUPERACION) return null;
+    int indice = (faseActual - 1) * RECUERDOS_POR_FASE + recuerdosResueltosEnFase;
+    return ordenRecuerdos[indice];
+  }
+
+  // El ID permanente vincula el relato con su foto, sea cual sea el número visible.
+  Tarjeta obtenerTarjetaCorrecta() {
+    Recuerdo actual = obtenerRecuerdoActual();
+    if (actual == null) return null;
+    for (Tarjeta tarjeta : tarjetas) {
+      if (tarjeta.recuerdo.id == actual.id) return tarjeta;
+    }
+    return null;
+  }
+
   // El botón deshabilitado solo se dibuja, sin recibir eventos del ratón.
   private void mostrarRecuperacion() {
     String indicador = "Fase " + faseActual + " de " + TOTAL_FASES
       + " · Recuerdo " + (recuerdosResueltosEnFase + 1) + " de " + RECUERDOS_POR_FASE;
-    dibujarRecuperacion(tarjetas, indicador, recuerdos[5].recuerdo);
+    dibujarRecuperacion(tarjetas, indicador, obtenerRecuerdoActual().recuerdo);
     solicitarPista.dibujar();
   }
 

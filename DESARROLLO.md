@@ -40,13 +40,14 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Paso 4. El estudiante confirmó la composición de memorización, la distribución aleatoria y la ocultación de imágenes.
 
 ## Bloque 6. Recuperación
-- [ ] Paso 1 implementado y compilado. Pendiente de revisión visual del estudiante en Processing.
+- [x] Paso 1. Composición, distribución, estética y legibilidad verificadas por el estudiante.
+- [ ] Paso 2 implementado, compilado y probado de forma aislada. Pendiente de revisión en Processing por el estudiante.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
 - Documentación de la autoría, procedencia y licencias de las fotografías.
 - Animación del cambio de cara de las tarjetas. El cambio actual es inmediato.
-- Recuperación, orden aleatorio de recuerdos, cinco fases, ayuda global, temporizador, resultado por recuerdo.
+- Recuperación interactiva, ayuda global, temporizador y resultado por recuerdo.
 - Animación de tarjetas y física; partículas; difuminado progresivo.
 - Resultado final y reinicio.
 - Música y efectos sonoros.
@@ -126,3 +127,8 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 
 ### Botones de instrucciones y memorización · 26 de diciembre de 2026
 - Con asistencia de Codex se actualizaron Juego.pde y ESPECIFICACIONES.md. «Comenzar a memorizar» mide 400 × 58 px y mantiene su centro en (640, 628). «Estoy preparado» sigue finalizando la observación. Compilación correcta con processing-java y comprobación de los dos rótulos mediante clics simulados.
+
+### Bloque 6, paso 2 · 26 de diciembre de 2026
+- Con asistencia de IA (Codex) se actualizó Juego.pde. Al comenzar, Fisher-Yates mezcla por separado dos copias de los datos, una para las tarjetas y otra para los relatos. obtenerRecuerdoActual() consulta la fase y los turnos resueltos. obtenerTarjetaCorrecta() compara identificadores permanentes.
+- Compilación correcta con processing-java --build. En 100 partidas simuladas se observaron 100 secuencias distintas y los diez posibles recuerdos iniciales. Los 1000 turnos tuvieron una única tarjeta correcta. Se conservaron las asociaciones y el orden del CSV, con dos turnos por fase y sin repeticiones ni omisiones. Se comprobaron los textos e indicadores de los diez turnos de una partida en memoria.
+- La prueba temporal simuló la resolución de cada turno sin añadir controles. En la interfaz solo puede comprobarse el primer recuerdo de cada partida hasta implementar la interacción.
