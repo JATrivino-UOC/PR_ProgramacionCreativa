@@ -43,13 +43,13 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Paso 1. Composición, distribución, estética y legibilidad verificadas por el estudiante.
 - [x] Paso 2. Presentación aleatoria verificada por el estudiante.
 - [x] Paso 3. Selección de tarjetas y resultados verificados por el estudiante.
-- [ ] Paso 4 corregido y comprobado con reloj simulado. Pendiente de validación visual y funcional de las correcciones por el estudiante.
+- [x] Paso 4 verificado por el estudiante, incluidas las correcciones de los relojes y la pista.
+- [ ] Paso 5 implementado y probado de forma aislada. Pendiente de revisión visual y funcional del estudiante.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
 - Documentación de la autoría, procedencia y licencias de las fotografías.
 - Animación del cambio de cara de las tarjetas. El cambio actual es inmediato.
-- Actualización visual de la memoria y del retrato.
 - Animación de tarjetas y física; partículas; difuminado progresivo.
 - Resultado final y reinicio.
 - Música y efectos sonoros.
@@ -151,4 +151,10 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Con asistencia de IA (Codex) se actualizaron Pantallas.pde, Juego.pde y Boton.pde. Barras, contornos y cifras comparten la transición de #C4A36A a #E77B48 y #F04444 en los segundos 10, 5 y 0. La paleta general y ERROR se mantienen.
 - El botón cambia a «Pista utilizada» hasta la siguiente partida. El pergamino conserva el recuerdo y añade «Pista adicional» solo durante ese turno. Se mantienen los 15 segundos extra, la barra sobre 45 segundos, los aciertos sin penalización y el aviso narrativo de 1500 ms al vencer el plazo.
 - Compilación correcta con processing-java --build. En pruebas temporales de Processing se comprobaron los colores, los diez pares de textos y tres partidas con 4, 0 y 3 aciertos. Se probaron el reinicio, la pista en fases 1 y 3, los clics al vencer el plazo y la transición única tras el aviso.
-- Pendiente de validación en pantalla antes del paso 5.
+- Correcciones verificadas por el estudiante.
+
+### Bloque 6, paso 5 · 26 de diciembre de 2026
+- Con asistencia de IA (Codex) se modificaron Juego.pde y Pantallas.pde. porcentajeMemoria() devuelve aciertos × 10 entre 0 y 100, también en RESULTADO. El texto y el relleno ACIERTO se derivan de ese valor. Se conserva el borde dorado.
+- Al acertar y al reiniciar se llama a Personaje.actualizarRecuperacion(). La clase existente calcula el nivel entre 38 y 0 a partir del original y evita repetir el filtro. La actualización es inmediata. El aviso conserva sus 1500 ms.
+- Compilación correcta mediante processing-java --build. Tres partidas con clics y reloj simulados terminaron con 0, 5 y 10 aciertos. Se comprobaron los incrementos de 10 puntos, los píxeles de la barra, los once niveles distintos, los errores, los vencimientos, la pista, los clics repetidos y los cambios de fase. Al 100 % se usa el original intacto.
+- Tras reiniciar el progreso y simular el regreso a INICIO, el retrato coincidió con la vista inicial en las tres pruebas. Sigue pendiente la interfaz definitiva de RESULTADO. No se añadieron controles de prueba al proyecto.

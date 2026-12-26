@@ -209,7 +209,7 @@ void dibujarTiempoMemoria(int restante, int duracion) {
 }
 
 // La fase indica el avance del recorrido, independiente de la memoria recuperada.
-void dibujarRecuperacion(String indicador, String relato, String pista, boolean agotado) {
+void dibujarRecuperacion(String indicador, String relato, String pista, boolean agotado, int porcentaje) {
   dibujarFondoConTitulo("Recupera mis recuerdos", 82);
   pushStyle();
   textAlign(CENTER, CENTER);
@@ -217,7 +217,7 @@ void dibujarRecuperacion(String indicador, String relato, String pista, boolean 
   fill(CREMA);
   text(indicador, width / 2, 127);
 
-  dibujarMemoriaPersonal();
+  dibujarMemoriaPersonal(porcentaje);
   if (agotado) {
     dibujarRelato("Se ha acabado el tiempo. No he conseguido recordar este momento.", "");
   } else {
@@ -234,32 +234,32 @@ void dibujarTiempoRecuperacion(int restante, int total) {
   textFont(fuenteTitulo, 27);
   fill(tono);
   text(ceil(restante / 1000.0) + " s", 490, 625);
-  dibujarBarraRecuperacion(546, 617, 362, restante / float(total), tono);
+  dibujarBarraRecuperacion(546, 617, 362, restante / float(total), tono, tono);
   popStyle();
 }
 
-// El retrato conserva su marco, inclinación y difuminado inicial.
-void dibujarMemoriaPersonal() {
+// El texto y el relleno se calculan con el mismo porcentaje de la partida.
+void dibujarMemoriaPersonal(int porcentaje) {
   personaje.dibujarRetrato(250, 334, 276, 4);
   textFont(fuenteNegrita, 30);
   fill(CREMA);
   text("Memoria recuperada", 250, 536);
   textFont(fuenteTitulo, 39);
   fill(DORADO);
-  text("0 %", 250, 584);
-  dibujarBarraRecuperacion(100, 617, 300, 0, DORADO);
+  text(porcentaje + " %", 250, 584);
+  dibujarBarraRecuperacion(100, 617, 300, porcentaje / 100.0, DORADO, ACIERTO);
 }
 
-// Marco y relleno común para la memoria vacía y el tiempo completo.
-void dibujarBarraRecuperacion(float x, float y, float ancho, float fraccion, color tono) {
+// La memoria conserva el borde dorado. El reloj colorea borde y relleno a la vez.
+void dibujarBarraRecuperacion(float x, float y, float ancho, float fraccion, color borde, color relleno) {
   rectMode(CORNER);
-  stroke(tono);
+  stroke(borde);
   strokeWeight(1);
   fill(VERDE_OSCURO);
   rect(x, y, ancho, 16, 8);
   if (fraccion > 0) {
     noStroke();
-    fill(tono);
+    fill(relleno);
     rect(x + 3, y + 3, (ancho - 6) * fraccion, 10, 5);
   }
 }

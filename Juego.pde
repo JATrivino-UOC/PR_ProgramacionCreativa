@@ -92,6 +92,11 @@ class Juego {
     return tablero;
   }
 
+  // RECUPERACION y RESULTADO consultan el mismo contador, sin guardar otro total.
+  int porcentajeMemoria() {
+    return constrain(aciertos * 10, 0, 100);
+  }
+
   // Restablece el recorrido sin decidir desde qué pantalla se inicia la partida.
   void reiniciarProgreso() {
     // Dos repartos independientes, una sola vez al comenzar cada partida.
@@ -102,6 +107,7 @@ class Juego {
       resultados.put(recuerdo.id, ResultadoRecuerdo.PENDIENTE);
     }
     aciertos = 0;
+    personaje.actualizarRecuperacion(porcentajeMemoria());
     turno = EstadoTurno.POR_PRESENTAR;
     inicioRespuesta = 0;
     solicitarPista.establecerTexto("Solicitar pista");
@@ -208,13 +214,16 @@ class Juego {
       return;
     }
     seleccionada = elegida;
-    iniciarAviso(EstadoTurno.RESPUESTA);
     if (elegida.recuerdo.id == actual.id) {
       resultados.put(actual.id, ResultadoRecuerdo.RECUPERADO);
       aciertos++;
+      // El retrato solo cambia al acertar o al reiniciar, nunca en draw().
+      personaje.actualizarRecuperacion(porcentajeMemoria());
     } else {
       resultados.put(actual.id, ResultadoRecuerdo.NO_RECUPERADO);
     }
+    // El cálculo del filtro no consume tiempo del aviso visual.
+    iniciarAviso(EstadoTurno.RESPUESTA);
   }
 
   // Se llama únicamente al presentar el relato, nunca al entrar en CAMINO.
@@ -274,7 +283,7 @@ class Juego {
       + " · Recuerdo " + (recuerdosResueltosEnFase + 1) + " de " + RECUERDOS_POR_FASE;
     Recuerdo actual = obtenerRecuerdoActual();
     dibujarRecuperacion(indicador, actual.recuerdo, pistaVisible ? actual.pista : "",
-      turno == EstadoTurno.TIEMPO_AGOTADO);
+      turno == EstadoTurno.TIEMPO_AGOTADO, porcentajeMemoria());
     if (turno == EstadoTurno.POR_PRESENTAR) iniciarTurno();
     int total = DURACION_TURNO_MS + (pistaVisible ? EXTRA_PISTA_MS : 0);
     dibujarTiempoRecuperacion(relojRecuperacion.tiempoRestante(), total);
