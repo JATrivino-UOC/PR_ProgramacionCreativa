@@ -8,6 +8,11 @@ enum ResultadoRecuerdo {
   PENDIENTE, RECUPERADO, NO_RECUPERADO
 }
 
+// El reloj solo corre mientras el jugador puede responder.
+enum EstadoTurno {
+  POR_PRESENTAR, EN_CURSO, RESPUESTA, TIEMPO_AGOTADO
+}
+
 // Coordina la pantalla activa y dirige las entradas del ratón.
 class Juego {
   private EstadoJuego estado = EstadoJuego.INICIO;
@@ -37,6 +42,12 @@ class Juego {
   private int aciertos;
   private Tarjeta pulsada;
   private Tarjeta seleccionada;
+  private final int DURACION_TURNO_MS = 30000;
+  private final int EXTRA_PISTA_MS = 15000;
+  private final Temporizador relojRecuperacion = new Temporizador(DURACION_TURNO_MS);
+  private EstadoTurno turno = EstadoTurno.POR_PRESENTAR;
+  private boolean pistaUsada;
+  private boolean pistaVisible;
   private int inicioRespuesta;
   private final int DURACION_RESPUESTA_MS = 1500;
   private boolean primeraVista;
@@ -91,6 +102,13 @@ class Juego {
       resultados.put(recuerdo.id, ResultadoRecuerdo.PENDIENTE);
     }
     aciertos = 0;
+    turno = EstadoTurno.POR_PRESENTAR;
+    inicioRespuesta = 0;
+    solicitarPista.establecerTexto("Solicitar pista");
+    pistaUsada = false;
+    pistaVisible = false;
+    relojRecuperacion.reiniciar();
+    solicitarPista.establecerHabilitado(false);
     pulsada = null;
     seleccionada = null;
     relojMemoria.reiniciar();
@@ -169,7 +187,7 @@ class Juego {
 
   // Durante la respuesta ninguna tarjeta admite eventos ni iluminación.
   private Tarjeta tarjetaBajoCursor() {
-    if (seleccionada != null) return null;
+    if (turno != EstadoTurno.EN_CURSO || relojRecuperacion.haFinalizado()) return null;
     for (Tarjeta tarjeta : tarjetas) {
       if (!recuperada(tarjeta) && tarjeta.bajoCursorRecuperacion()) return tarjeta;
     }
@@ -184,8 +202,13 @@ class Juego {
 
     Recuerdo actual = obtenerRecuerdoActual();
     if (resultados.get(actual.id) != ResultadoRecuerdo.PENDIENTE) return;
+    relojRecuperacion.detener();
+    if (relojRecuperacion.haFinalizado()) {
+      agotarTiempo();
+      return;
+    }
     seleccionada = elegida;
-    inicioRespuesta = millis();
+    iniciarAviso(EstadoTurno.RESPUESTA);
     if (elegida.recuerdo.id == actual.id) {
       resultados.put(actual.id, ResultadoRecuerdo.RECUPERADO);
       aciertos++;
@@ -194,25 +217,74 @@ class Juego {
     }
   }
 
-  // Retirar la selección antes de avanzar impide resolver dos veces el turno.
+  // Se llama únicamente al presentar el relato, nunca al entrar en CAMINO.
+  private void iniciarTurno() {
+    relojRecuperacion.reiniciar();
+    relojRecuperacion.iniciar();
+    turno = EstadoTurno.EN_CURSO;
+    solicitarPista.establecerHabilitado(!pistaUsada);
+  }
+
+  // La ayuda pertenece a la partida. Su texto solo dura el turno actual.
+  private void usarPista() {
+    if (pistaUsada || turno != EstadoTurno.EN_CURSO) return;
+    if (relojRecuperacion.haFinalizado()) {
+      agotarTiempo();
+      return;
+    }
+    relojRecuperacion.agregarTiempo(EXTRA_PISTA_MS);
+    solicitarPista.establecerTexto("Pista utilizada");
+    pistaUsada = true;
+    pistaVisible = true;
+    solicitarPista.establecerHabilitado(false);
+  }
+
+  // Cancela también cualquier pulsación iniciada antes del vencimiento.
+  private void iniciarAviso(EstadoTurno aviso) {
+    turno = aviso;
+    inicioRespuesta = millis();
+    pulsada = null;
+    solicitarPista.establecerHabilitado(false);
+  }
+
+  // El clic y el dibujo pueden detectar el vencimiento en el mismo fotograma.
+  private void agotarTiempo() {
+    if (turno != EstadoTurno.EN_CURSO) return;
+    relojRecuperacion.detener();
+    resultados.put(obtenerRecuerdoActual().id, ResultadoRecuerdo.NO_RECUPERADO);
+    iniciarAviso(EstadoTurno.TIEMPO_AGOTADO);
+  }
+
+  // El mismo intervalo de respuesta sirve para acierto, error y tiempo agotado.
   private void actualizarRespuesta() {
-    if (seleccionada == null || millis() - inicioRespuesta < DURACION_RESPUESTA_MS) return;
+    if (turno == EstadoTurno.POR_PRESENTAR) return;
+    if (turno == EstadoTurno.EN_CURSO) {
+      if (relojRecuperacion.haFinalizado()) agotarTiempo();
+      return;
+    }
+    if (millis() - inicioRespuesta < DURACION_RESPUESTA_MS) return;
+    turno = EstadoTurno.POR_PRESENTAR;
     seleccionada = null;
+    pistaVisible = false;
     registrarRecuerdoResuelto();
   }
 
-  // El botón de pista continúa deshabilitado.
   private boolean mostrarRecuperacion() {
     String indicador = "Fase " + faseActual + " de " + TOTAL_FASES
       + " · Recuerdo " + (recuerdosResueltosEnFase + 1) + " de " + RECUERDOS_POR_FASE;
-    dibujarRecuperacion(indicador, obtenerRecuerdoActual().recuerdo);
+    Recuerdo actual = obtenerRecuerdoActual();
+    dibujarRecuperacion(indicador, actual.recuerdo, pistaVisible ? actual.pista : "",
+      turno == EstadoTurno.TIEMPO_AGOTADO);
+    if (turno == EstadoTurno.POR_PRESENTAR) iniciarTurno();
+    int total = DURACION_TURNO_MS + (pistaVisible ? EXTRA_PISTA_MS : 0);
+    dibujarTiempoRecuperacion(relojRecuperacion.tiempoRestante(), total);
     Tarjeta encima = tarjetaBajoCursor();
     for (Tarjeta tarjeta : tarjetas) {
       tarjeta.dibujarRecuperacion(recuperada(tarjeta), tarjeta == seleccionada,
         tarjeta == encima, tarjeta == pulsada);
     }
     solicitarPista.dibujar();
-    return encima != null;
+    return encima != null || solicitarPista.bajoCursor();
   }
 
   // Solo los controles interactivos de la pantalla visible muestran la mano.
@@ -275,6 +347,8 @@ class Juego {
     } else if (estado == EstadoJuego.MEMORIZACION) {
       terminarObservacion.pulsar();
     } else if (estado == EstadoJuego.RECUPERACION) {
+      if (turno != EstadoTurno.EN_CURSO || relojRecuperacion.haFinalizado()) return;
+      solicitarPista.pulsar();
       pulsada = tarjetaBajoCursor();
     }
   }
@@ -291,7 +365,10 @@ class Juego {
     } else if (estado == EstadoJuego.MEMORIZACION && terminarObservacion.soltar()) {
       finalizarMemorizacion();
     } else if (estado == EstadoJuego.RECUPERACION) {
-      confirmarRespuesta();
+      if (turno != EstadoTurno.EN_CURSO) return;
+      if (relojRecuperacion.haFinalizado()) agotarTiempo();
+      else if (solicitarPista.soltar()) usarPista();
+      else confirmarRespuesta();
     }
   }
 }

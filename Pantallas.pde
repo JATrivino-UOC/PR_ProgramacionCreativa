@@ -181,18 +181,24 @@ void dibujarMemorizacion(Tarjeta[] tarjetas) {
   popStyle();
 }
 
+// Los dos relojes comparten el aviso sin cambiar el rojo de las tarjetas.
+color colorDelTiempo(int restante) {
+  if (restante >= 10000) return DORADO;
+  if (restante >= 5000) return lerpColor(DORADO, #E77B48, (10000 - restante) / 5000.0);
+  return lerpColor(#E77B48, #F04444, 1 - restante / 5000.0);
+}
+
 // La barra se vacía de forma continua. El texto redondea hacia arriba.
 void dibujarTiempoMemoria(int restante, int duracion) {
   pushStyle();
-  float aviso = constrain(1 - restante / 10000.0, 0, 1);
-  color tono = lerpColor(DORADO, ERROR, aviso);
+  color tono = colorDelTiempo(restante);
   textFont(fuenteTitulo, 28);
   textAlign(CENTER, CENTER);
-  fill(lerpColor(CREMA, ERROR, aviso));
+  fill(tono);
   text(ceil(restante / 1000.0) + " s", 122, 625);
 
   rectMode(CORNER);
-  stroke(DORADO);
+  stroke(tono);
   strokeWeight(1);
   fill(VERDE_OSCURO);
   rect(184, 616, 656, 18, 9);
@@ -203,7 +209,7 @@ void dibujarTiempoMemoria(int restante, int duracion) {
 }
 
 // La fase indica el avance del recorrido, independiente de la memoria recuperada.
-void dibujarRecuperacion(String indicador, String relato) {
+void dibujarRecuperacion(String indicador, String relato, String pista, boolean agotado) {
   dibujarFondoConTitulo("Recupera mis recuerdos", 82);
   pushStyle();
   textAlign(CENTER, CENTER);
@@ -212,13 +218,23 @@ void dibujarRecuperacion(String indicador, String relato) {
   text(indicador, width / 2, 127);
 
   dibujarMemoriaPersonal();
-  dibujarRelato(relato);
+  if (agotado) {
+    dibujarRelato("Se ha acabado el tiempo. No he conseguido recordar este momento.", "");
+  } else {
+    dibujarRelato(relato, pista);
+  }
+  popStyle();
+}
 
-  // Referencia visual de 30 segundos. No hay cuenta atrás en esta pantalla.
+// El mismo degradado de la memorización avisa durante los últimos diez segundos.
+void dibujarTiempoRecuperacion(int restante, int total) {
+  pushStyle();
+  color tono = colorDelTiempo(restante);
+  textAlign(CENTER, CENTER);
   textFont(fuenteTitulo, 27);
-  fill(CREMA);
-  text("30 s", 490, 625);
-  dibujarBarraRecuperacion(546, 617, 362, 1);
+  fill(tono);
+  text(ceil(restante / 1000.0) + " s", 490, 625);
+  dibujarBarraRecuperacion(546, 617, 362, restante / float(total), tono);
   popStyle();
 }
 
@@ -231,25 +247,25 @@ void dibujarMemoriaPersonal() {
   textFont(fuenteTitulo, 39);
   fill(DORADO);
   text("0 %", 250, 584);
-  dibujarBarraRecuperacion(100, 617, 300, 0);
+  dibujarBarraRecuperacion(100, 617, 300, 0, DORADO);
 }
 
 // Marco y relleno común para la memoria vacía y el tiempo completo.
-void dibujarBarraRecuperacion(float x, float y, float ancho, float fraccion) {
+void dibujarBarraRecuperacion(float x, float y, float ancho, float fraccion, color tono) {
   rectMode(CORNER);
-  stroke(DORADO);
+  stroke(tono);
   strokeWeight(1);
   fill(VERDE_OSCURO);
   rect(x, y, ancho, 16, 8);
   if (fraccion > 0) {
     noStroke();
-    fill(DORADO);
+    fill(tono);
     rect(x + 3, y + 3, (ancho - 6) * fraccion, 10, 5);
   }
 }
 
 // Pergamino con espacio para cuatro líneas de texto personal.
-void dibujarRelato(String relato) {
+void dibujarRelato(String relato, String pista) {
   pushStyle();
   rectMode(CORNER);
   noStroke();
@@ -263,27 +279,41 @@ void dibujarRelato(String relato) {
   strokeWeight(1);
   fill(CREMA, 75);
   rect(460, 168, 728, 164, 4);
-  textFont(fuenteNegrita, 28);
+  // Solo se compacta el texto cuando el turno incluye una pista.
+  boolean conPista = !pista.isEmpty();
+  textFont(fuenteNegrita, conPista ? 25 : 28);
   fill(MARRON);
-  text("Un fragmento de mi pasado...", 824, 190);
-  line(606, 210, 1042, 210);
+  text("Un fragmento de mi pasado...", 824, conPista ? 183 : 190);
+  float separador = conPista ? 199 : 210;
+  line(606, separador, 1042, separador);
 
   // Ajusta las líneas a la anchura real de la cursiva sin cortar palabras.
-  textFont(fuenteCursiva, 25);
+  textFont(fuenteCursiva, conPista ? 23 : 25);
   fill(VERDE_OSCURO);
   String linea = "";
-  int y = 232;
+  int y = conPista ? 214 : 232;
   for (String palabra : split(relato, ' ')) {
     String candidata = linea.isEmpty() ? palabra : linea + " " + palabra;
     if (textWidth(candidata) > 684) {
       text(linea, 824, y);
-      y += 27;
+      y += conPista ? 23 : 27;
       linea = palabra;
     } else {
       linea = candidata;
     }
   }
   text(linea, 824, y);
+
+  // La pista conserva su propio encabezado y el relato sigue visible.
+  if (conPista) {
+    fill(MARRON);
+    textFont(fuenteNegrita, 22);
+    text("Pista adicional", 824, 285);
+    textFont(fuenteTexto, 22);
+    if (textWidth(pista) > 684) textSize(22 * 684 / textWidth(pista));
+    fill(VERDE_OSCURO);
+    text(pista, 824, 310);
+  }
   popStyle();
 }
 

@@ -26,7 +26,7 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Fondo definitivo aportado por el estudiante en `data/fondos/camino_memoria.png` (1672 × 941).
 - [x] Paso 2 verificado por el estudiante tras ajustar los cinco centros del sendero. Se mantienen los radios de 30 píxeles.
 - [x] Paso 3 verificado por el estudiante en Processing. Funcionan la iluminación, la interacción y el acceso a INSTRUCCIONES.
-- [x] Paso 4 implementado y aceptado tras las pruebas aisladas. La validación completa del avance queda pendiente de la recuperación.
+- [x] Paso 4. Progresión completa entre las cinco fases verificada por el estudiante.
 
 ## Bloque 4. Instrucciones
 - [x] El estudiante dio por finalizado y verificado el bloque 4, incluido el centrado de las cifras.
@@ -42,13 +42,14 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 ## Bloque 6. Recuperación
 - [x] Paso 1. Composición, distribución, estética y legibilidad verificadas por el estudiante.
 - [x] Paso 2. Presentación aleatoria verificada por el estudiante.
-- [ ] Paso 3 implementado, compilado y probado en partidas simuladas. Pendiente de revisión visual y funcional del estudiante.
+- [x] Paso 3. Selección de tarjetas y resultados verificados por el estudiante.
+- [ ] Paso 4 corregido y comprobado con reloj simulado. Pendiente de validación visual y funcional de las correcciones por el estudiante.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
 - Documentación de la autoría, procedencia y licencias de las fotografías.
 - Animación del cambio de cara de las tarjetas. El cambio actual es inmediato.
-- Ayuda global, temporizador de recuperación y actualización visual de la memoria.
+- Actualización visual de la memoria y del retrato.
 - Animación de tarjetas y física; partículas; difuminado progresivo.
 - Resultado final y reinicio.
 - Música y efectos sonoros.
@@ -139,3 +140,15 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Durante 1500 ms se bloquea la interacción. El acierto revela la foto en verde y deja el número bloqueado en verde. El error solo muestra el borde rojo y la tarjeta vuelve a estar disponible. Al terminar el aviso se avanza una vez. RESULTADO muestra provisionalmente «Fragmentos recuperados».
 - Compilación correcta con processing-java --build. Tres partidas temporales sin ventana con ratón y reloj simulados terminaron en RESULTADO con 10, 0 y 5 aciertos. Se comprobaron cancelación, clics repetidos, bloqueo, reutilización, límites de 1499 y 1500 ms, reinicio, dos turnos por fase y estados de los cinco hitos. Se revisaron las dos respuestas renderizadas.
 - Pendiente de comprobar en la ventana real. El porcentaje, el retrato, la pista y el reloj de recuperación permanecen estáticos. El bloque 7 sustituirá el aviso provisional por animaciones.
+
+### Bloque 6, paso 4 · 26 de diciembre de 2026
+- Con asistencia de IA (Codex) se actualizaron Juego.pde y Pantallas.pde. Temporizador se reutiliza para contar 30 segundos por recuerdo. El reloj comienza al mostrar el relato, se detiene al confirmar la selección y no corre en CAMINO.
+- La pista del CSV aparece bajo el relato y suma 15 segundos una vez por partida. La barra del turno con pista se calcula sobre 45 segundos. El agotamiento registra NO_RECUPERADO, bloquea los controles y muestra un mensaje durante 1,5 segundos antes de avanzar.
+- Compilación correcta mediante processing-java --build. En dos partidas con reloj y ratón simulados se probaron aciertos, errores, vencimientos, clics en el límite, pausa durante los avisos y en CAMINO, uso único de la pista y reinicio. Ambas llegaron a RESULTADO, una con cuatro aciertos y otra con diez vencimientos.
+- Pendiente de comprobar el reloj real, la pista y el mensaje de tiempo agotado en Processing.
+
+### Bloque 6, paso 4 · Correcciones de temporizadores y pista
+- Con asistencia de IA (Codex) se actualizaron Pantallas.pde, Juego.pde y Boton.pde. Barras, contornos y cifras comparten la transición de #C4A36A a #E77B48 y #F04444 en los segundos 10, 5 y 0. La paleta general y ERROR se mantienen.
+- El botón cambia a «Pista utilizada» hasta la siguiente partida. El pergamino conserva el recuerdo y añade «Pista adicional» solo durante ese turno. Se mantienen los 15 segundos extra, la barra sobre 45 segundos, los aciertos sin penalización y el aviso narrativo de 1500 ms al vencer el plazo.
+- Compilación correcta con processing-java --build. En pruebas temporales de Processing se comprobaron los colores, los diez pares de textos y tres partidas con 4, 0 y 3 aciertos. Se probaron el reinicio, la pista en fases 1 y 3, los clics al vencer el plazo y la transición única tras el aviso.
+- Pendiente de validación en pantalla antes del paso 5.

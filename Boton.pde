@@ -1,7 +1,7 @@
 // Botón reutilizable. Las coordenadas indican el centro del control.
 class Boton {
   private final float x, y, ancho, alto, radio;
-  private final String texto;
+  private String texto;
   private boolean habilitado;
   private boolean pulsado = false;
 
@@ -13,6 +13,11 @@ class Boton {
     this.texto = texto;
     this.habilitado = habilitado;
     radio = min(ancho, alto) / 2;
+  }
+
+  // Cambia el rótulo sin alterar la posición ni la zona de clic.
+  void establecerTexto(String nuevoTexto) {
+    texto = nuevoTexto;
   }
 
   // Deshabilitar el botón también cancela cualquier pulsación en curso.
