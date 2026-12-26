@@ -16,7 +16,7 @@ Referencias: Strange Horticulture (estética, interfaz y paleta cromática) y Be
 
 ## 3. Mecánica definitiva
 1. Diez imágenes de acontecimientos históricos fijos, siempre las mismas. Cada partida asigna aleatoriamente cada acontecimiento a un número único del 1 al 10. Los números se muestran en posiciones fijas, en dos filas de cinco (1–5 y 6–10). El jugador memoriza la asociación foto–número; no se ordenan acontecimientos cronológicamente.
-2. Observación durante un máximo de 40 segundos. Se muestran fotografía, número y año. Existe un botón para terminar antes («Estoy preparado» o equivalente). Al terminar, las tarjetas se voltean y solo muestran su número. No se puede volver a la pantalla de observación durante la partida.
+2. Observación durante un máximo de 40 segundos. Se muestran fotografía, número y año. Existe un botón para terminar antes («Estoy preparado»). Al terminar, las tarjetas se voltean y solo muestran su número. No se puede volver a la pantalla de observación durante la partida.
 3. Cinco fases, cada una con dos recuerdos independientes, uno detrás de otro. Los diez recuerdos aparecen en orden aleatorio, sin repetirlos, independientemente de la cronología y de la numeración asignada.
 4. Cada turno presenta un recuerdo personal del personaje. El jugador identifica el acontecimiento relacionado y recuerda qué número tenía. Selecciona una tarjeta mediante un clic. Un único intento por recuerdo. Límite de respuesta: 30 segundos. Al seleccionar se detiene el temporizador durante las animaciones.
 5. Una única ayuda para toda la partida, solicitada libremente antes de responder, en cualquier recuerdo activo. Muestra una segunda pista personal más concreta, sin revelar el número ni la fotografía. Añade 15 segundos al tiempo restante y no penaliza la recuperación. El botón queda deshabilitado tras utilizarla.
@@ -32,8 +32,8 @@ Referencias: Strange Horticulture (estética, interfaz y paleta cromática) y Be
 - CAMINO: paisaje y cinco hitos; mostrar fase actual iluminada, completadas y pendientes. El primer acceso presenta el recorrido antes de instrucciones y memorización. En accesos posteriores, solo permite el siguiente hito habilitado.
 - CAMINO usa el paisaje `data/fondos/camino_memoria.png`, el marco ornamental y el título «El camino de la memoria». Processing dibuja cinco círculos marrones con borde dorado y números crema. Centros iniciales en orden de fase: (120, 318), (350, 420), (625, 485), (890, 300) y (1170, 365). Radio inicial de 30 píxeles.
 - Cada hito puede estar bloqueado (tonos atenuados), disponible (dorado), activo (halo y doble contorno) o completado (anillo verde). Al entrar por primera vez, el 1 está activo y del 2 al 5 están bloqueados. El 2 será el siguiente disponible al completar la primera fase. La interacción queda para el paso posterior a la representación visual.
-- INSTRUCCIONES: explicar mecánica, límites de tiempo, única ayuda, recuperación e interacción. Iniciar cuenta atrás de memorización cuando el jugador indique estar preparado.
-- MEMORIZACION: diez fotos en dos filas de cinco, números fijos, años y cuenta atrás de 40 segundos; opción de terminar antes. Volteo y acceso al primer recuerdo/fase según flujo aprobado del camino.
+- INSTRUCCIONES: explicar mecánica, límites de tiempo, única ayuda, recuperación e interacción. «Comenzar a memorizar» abre MEMORIZACION. La cuenta atrás empieza al mostrar las fotografías.
+- MEMORIZACION: diez fotos en dos filas de cinco, números fijos, años y cuenta atrás de 40 segundos; botón «Estoy preparado» para terminar antes. Volteo y acceso al primer recuerdo/fase según flujo aprobado del camino.
 - RECUPERACION: retrato y barra de recuperación, indicador de fase, recuerdo personal, zona central de animación, diez tarjetas numeradas, botón de ayuda y temporizador de 30 segundos. Mantener posiciones de las tarjetas. Diferenciar progreso de fases y porcentaje de aciertos.
 - RESULTADO: resumen descrito en la mecánica.
 

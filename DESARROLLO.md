@@ -30,7 +30,7 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 
 ## Bloque 4. Instrucciones
 - [x] El estudiante dio por finalizado y verificado el bloque 4, incluido el centrado de las cifras.
-- «Estoy preparado» abre MEMORIZACION. La cuenta de 40 segundos empieza al dibujar las fotografías.
+- «Comenzar a memorizar» abre MEMORIZACION. La cuenta de 40 segundos empieza al dibujar las fotografías.
 
 ## Bloque 5. Datos y fotografías
 - [x] Paso 1. El estudiante confirmó la preparación de las diez imágenes de acontecimientos históricos.
@@ -123,3 +123,6 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Los mismos objetos Tarjeta conservan sus asociaciones. El reverso se dibuja a 140 × 103 px en recuperación y la cuadrícula de memorización conserva sus tarjetas de 216 × 200 px.
 - Compilación correcta con processing-java --build. En una prueba temporal de Processing sin ventana se revisó la composición y se comprobó que los diez textos caben en tres líneas como máximo. Se verificaron la geometría original, la identidad del tablero y los números del 1 al 10 sin imágenes de acontecimientos. Tras clics en la pista y una tarjeta y 45 segundos simulados, el estado siguió en RECUPERACION.
 - Pendiente de validar la composición en la ventana del estudiante. No se ha implementado la mecánica de recuperación.
+
+### Botones de instrucciones y memorización · 26 de diciembre de 2026
+- Con asistencia de Codex se actualizaron Juego.pde y ESPECIFICACIONES.md. «Comenzar a memorizar» mide 400 × 58 px y mantiene su centro en (640, 628). «Estoy preparado» sigue finalizando la observación. Compilación correcta con processing-java y comprobación de los dos rótulos mediante clics simulados.

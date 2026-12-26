@@ -8,7 +8,7 @@ class Juego {
   private EstadoJuego estado = EstadoJuego.INICIO;
   private Boton comenzar = new Boton(390, 495, 270, 64, "Comenzar", true);
 
-  private final Boton estoyPreparado = new Boton(640, 628, 320, 58, "Estoy preparado", true);
+  private final Boton estoyPreparado = new Boton(640, 628, 400, 58, "Comenzar a memorizar", true);
 
   // Posiciones iniciales sobre el sendero para el lienzo de 1280 × 720.
   private final Hito[] hitos = {
