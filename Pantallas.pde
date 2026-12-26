@@ -203,7 +203,7 @@ void dibujarTiempoMemoria(int restante, int duracion) {
 }
 
 // La fase indica el avance del recorrido, independiente de la memoria recuperada.
-void dibujarRecuperacion(Tarjeta[] tarjetas, String indicador, String relato) {
+void dibujarRecuperacion(String indicador, String relato) {
   dibujarFondoConTitulo("Recupera mis recuerdos", 82);
   pushStyle();
   textAlign(CENTER, CENTER);
@@ -213,13 +213,6 @@ void dibujarRecuperacion(Tarjeta[] tarjetas, String indicador, String relato) {
 
   dibujarMemoriaPersonal();
   dibujarRelato(relato);
-
-  // Reutilizamos las mismas tarjetas en dos filas de cinco.
-  for (int i = 0; i < tarjetas.length; i++) {
-    int x = 450 + (i % 5) * 152;
-    int y = 360 + (i / 5) * 115;
-    tarjetas[i].dibujarReverso(x, y, 140, 103);
-  }
 
   // Referencia visual de 30 segundos. No hay cuenta atrás en esta pantalla.
   textFont(fuenteTitulo, 27);
@@ -292,4 +285,9 @@ void dibujarRelato(String relato) {
   }
   text(linea, 824, y);
   popStyle();
+}
+
+// Vista provisional al terminar los diez recuerdos.
+void dibujarResultado() {
+  dibujarFondoConTitulo("Fragmentos recuperados", 83);
 }

@@ -3,6 +3,11 @@ enum EstadoJuego {
   INICIO, CAMINO, INSTRUCCIONES, MEMORIZACION, RECUPERACION, RESULTADO
 }
 
+// El resultado pertenece al recuerdo preguntado, incluso al fallar.
+enum ResultadoRecuerdo {
+  PENDIENTE, RECUPERADO, NO_RECUPERADO
+}
+
 // Coordina la pantalla activa y dirige las entradas del ratón.
 class Juego {
   private EstadoJuego estado = EstadoJuego.INICIO;
@@ -28,6 +33,12 @@ class Juego {
 
   private final Recuerdo[] recuerdos;
   private Recuerdo[] ordenRecuerdos;
+  private final java.util.HashMap<Integer, ResultadoRecuerdo> resultados = new java.util.HashMap<Integer, ResultadoRecuerdo>();
+  private int aciertos;
+  private Tarjeta pulsada;
+  private Tarjeta seleccionada;
+  private int inicioRespuesta;
+  private final int DURACION_RESPUESTA_MS = 1500;
   private boolean primeraVista;
   private Tarjeta[] tarjetas;
   private final Boton solicitarPista = new Boton(1069, 625, 258, 54, "Solicitar pista", false);
@@ -75,6 +86,13 @@ class Juego {
     // Dos repartos independientes, una sola vez al comenzar cada partida.
     tarjetas = crearTarjetas(mezclarRecuerdos());
     ordenRecuerdos = mezclarRecuerdos();
+    resultados.clear();
+    for (Recuerdo recuerdo : recuerdos) {
+      resultados.put(recuerdo.id, ResultadoRecuerdo.PENDIENTE);
+    }
+    aciertos = 0;
+    pulsada = null;
+    seleccionada = null;
     relojMemoria.reiniciar();
     primeraVista = true;
     terminarObservacion.establecerHabilitado(false);
@@ -144,16 +162,62 @@ class Juego {
     return null;
   }
 
-  // El botón deshabilitado solo se dibuja, sin recibir eventos del ratón.
-  private void mostrarRecuperacion() {
+  // Una tarjeta recuperada queda bloqueada aunque cambie la fase.
+  private boolean recuperada(Tarjeta tarjeta) {
+    return resultados.get(tarjeta.recuerdo.id) == ResultadoRecuerdo.RECUPERADO;
+  }
+
+  // Durante la respuesta ninguna tarjeta admite eventos ni iluminación.
+  private Tarjeta tarjetaBajoCursor() {
+    if (seleccionada != null) return null;
+    for (Tarjeta tarjeta : tarjetas) {
+      if (!recuperada(tarjeta) && tarjeta.bajoCursorRecuperacion()) return tarjeta;
+    }
+    return null;
+  }
+
+  // Solo cuenta un clic que empieza y termina sobre la misma tarjeta.
+  private void confirmarRespuesta() {
+    Tarjeta elegida = pulsada;
+    pulsada = null;
+    if (elegida == null || elegida != tarjetaBajoCursor()) return;
+
+    Recuerdo actual = obtenerRecuerdoActual();
+    if (resultados.get(actual.id) != ResultadoRecuerdo.PENDIENTE) return;
+    seleccionada = elegida;
+    inicioRespuesta = millis();
+    if (elegida.recuerdo.id == actual.id) {
+      resultados.put(actual.id, ResultadoRecuerdo.RECUPERADO);
+      aciertos++;
+    } else {
+      resultados.put(actual.id, ResultadoRecuerdo.NO_RECUPERADO);
+    }
+  }
+
+  // Retirar la selección antes de avanzar impide resolver dos veces el turno.
+  private void actualizarRespuesta() {
+    if (seleccionada == null || millis() - inicioRespuesta < DURACION_RESPUESTA_MS) return;
+    seleccionada = null;
+    registrarRecuerdoResuelto();
+  }
+
+  // El botón de pista continúa deshabilitado.
+  private boolean mostrarRecuperacion() {
     String indicador = "Fase " + faseActual + " de " + TOTAL_FASES
       + " · Recuerdo " + (recuerdosResueltosEnFase + 1) + " de " + RECUERDOS_POR_FASE;
-    dibujarRecuperacion(tarjetas, indicador, obtenerRecuerdoActual().recuerdo);
+    dibujarRecuperacion(indicador, obtenerRecuerdoActual().recuerdo);
+    Tarjeta encima = tarjetaBajoCursor();
+    for (Tarjeta tarjeta : tarjetas) {
+      tarjeta.dibujarRecuperacion(recuperada(tarjeta), tarjeta == seleccionada,
+        tarjeta == encima, tarjeta == pulsada);
+    }
     solicitarPista.dibujar();
+    return encima != null;
   }
 
   // Solo los controles interactivos de la pantalla visible muestran la mano.
   void dibujar() {
+    if (estado == EstadoJuego.RECUPERACION) actualizarRespuesta();
     boolean sobreControl = false;
     switch (estado) {
     case INICIO:
@@ -173,7 +237,7 @@ class Juego {
     case MEMORIZACION:
       if (relojMemoria.haFinalizado()) {
         finalizarMemorizacion();
-        mostrarRecuperacion();
+        sobreControl = mostrarRecuperacion();
         break;
       }
       dibujarMemorizacion(tarjetas);
@@ -191,7 +255,10 @@ class Juego {
       }
       break;
     case RECUPERACION:
-      mostrarRecuperacion();
+      sobreControl = mostrarRecuperacion();
+      break;
+    case RESULTADO:
+      dibujarResultado();
       break;
     }
     cursor(sobreControl ? HAND : ARROW);
@@ -207,6 +274,8 @@ class Juego {
       estoyPreparado.pulsar();
     } else if (estado == EstadoJuego.MEMORIZACION) {
       terminarObservacion.pulsar();
+    } else if (estado == EstadoJuego.RECUPERACION) {
+      pulsada = tarjetaBajoCursor();
     }
   }
 
@@ -221,6 +290,8 @@ class Juego {
       estado = EstadoJuego.MEMORIZACION;
     } else if (estado == EstadoJuego.MEMORIZACION && terminarObservacion.soltar()) {
       finalizarMemorizacion();
+    } else if (estado == EstadoJuego.RECUPERACION) {
+      confirmarRespuesta();
     }
   }
 }

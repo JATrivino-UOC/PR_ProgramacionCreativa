@@ -41,13 +41,14 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 
 ## Bloque 6. Recuperación
 - [x] Paso 1. Composición, distribución, estética y legibilidad verificadas por el estudiante.
-- [ ] Paso 2 implementado, compilado y probado de forma aislada. Pendiente de revisión en Processing por el estudiante.
+- [x] Paso 2. Presentación aleatoria verificada por el estudiante.
+- [ ] Paso 3 implementado, compilado y probado en partidas simuladas. Pendiente de revisión visual y funcional del estudiante.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
 - Documentación de la autoría, procedencia y licencias de las fotografías.
 - Animación del cambio de cara de las tarjetas. El cambio actual es inmediato.
-- Recuperación interactiva, ayuda global, temporizador y resultado por recuerdo.
+- Ayuda global, temporizador de recuperación y actualización visual de la memoria.
 - Animación de tarjetas y física; partículas; difuminado progresivo.
 - Resultado final y reinicio.
 - Música y efectos sonoros.
@@ -132,3 +133,9 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Con asistencia de IA (Codex) se actualizó Juego.pde. Al comenzar, Fisher-Yates mezcla por separado dos copias de los datos, una para las tarjetas y otra para los relatos. obtenerRecuerdoActual() consulta la fase y los turnos resueltos. obtenerTarjetaCorrecta() compara identificadores permanentes.
 - Compilación correcta con processing-java --build. En 100 partidas simuladas se observaron 100 secuencias distintas y los diez posibles recuerdos iniciales. Los 1000 turnos tuvieron una única tarjeta correcta. Se conservaron las asociaciones y el orden del CSV, con dos turnos por fase y sin repeticiones ni omisiones. Se comprobaron los textos e indicadores de los diez turnos de una partida en memoria.
 - La prueba temporal simuló la resolución de cada turno sin añadir controles. En la interfaz solo puede comprobarse el primer recuerdo de cada partida hasta implementar la interacción.
+
+### Bloque 6, paso 3 · 26 de diciembre de 2026
+- Con asistencia de IA (Codex) se modificaron Juego.pde, Tarjeta.pde y Pantallas.pde. La selección exige pulsar y soltar en la misma tarjeta disponible. Se registra el resultado por ID del recuerdo preguntado y se cuentan los aciertos. Ambos se reinician al comenzar.
+- Durante 1500 ms se bloquea la interacción. El acierto revela la foto en verde y deja el número bloqueado en verde. El error solo muestra el borde rojo y la tarjeta vuelve a estar disponible. Al terminar el aviso se avanza una vez. RESULTADO muestra provisionalmente «Fragmentos recuperados».
+- Compilación correcta con processing-java --build. Tres partidas temporales sin ventana con ratón y reloj simulados terminaron en RESULTADO con 10, 0 y 5 aciertos. Se comprobaron cancelación, clics repetidos, bloqueo, reutilización, límites de 1499 y 1500 ms, reinicio, dos turnos por fase y estados de los cinco hitos. Se revisaron las dos respuestas renderizadas.
+- Pendiente de comprobar en la ventana real. El porcentaje, el retrato, la pista y el reloj de recuperación permanecen estáticos. El bloque 7 sustituirá el aviso provisional por animaciones.
