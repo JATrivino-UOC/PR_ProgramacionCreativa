@@ -47,7 +47,8 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Paso 5 verificado por el estudiante. Bloque 6 completado.
 
 ## Bloque 7. Animaciones
-- [ ] Paso 1 implementado y probado con reloj simulado. Pendiente de revisión visual y funcional del estudiante en Processing.
+- [x] Paso 1. Volteo verificado por el estudiante.
+- [ ] Paso 2. Movimiento físico y vibración implementados y probados en memoria. Pendiente de revisión visual y funcional del estudiante en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
@@ -166,3 +167,11 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Al finalizar la observación, las diez tarjetas comparten el instante de inicio. El reloj de recuperación arranca al presentar el primer relato tras el cierre. En un acierto se actualiza la memoria de inmediato, se revela la foto, se mantiene visible 1500 ms y se oculta antes de avanzar. Los errores conservan el aviso rojo sin giro.
 - Compilación correcta con processing-java --build. En pruebas temporales de Processing sin ventana se completaron las cinco fases con 10, 0 y 5 aciertos. Se probaron ambas salidas de memorización, centro y altura constantes, caras a 399 y 400 ms, escala a 800 ms, bloqueo de pista y clics, relojes detenidos, borde verde y avance único.
 - Pendiente de comprobar la fluidez y duración percibida en la ventana real. No se incorporaron desplazamientos, vibración, física, partículas ni sonido.
+
+### Bloque 7, paso 2 · 27 de diciembre de 2026
+- Con asistencia de IA (Codex) se modificaron Tarjeta.pde y Juego.pde. La tarjeta acertada se dibuja una sola vez en primer plano. Viaja al centro (640, 360), crece de 140 × 103 a 320 × 240 px y gira. Tras estabilizarse y completar el giro se muestra durante 1500 ms. El regreso físico y el cierre terminan antes de avanzar. Memoria y retrato siguen actualizándose al acertar.
+- Modelo vectorial en píxeles y segundos. Para posición y dimensiones se calculan F_elástica = −k (p − objetivo), F_amortiguación = −c v y a = (F_elástica + F_amortiguación) / m. Euler semiimplícito actualiza v = v + a Δt y después p = p + v Δt con la nueva velocidad. Se toman pasos completos de 1/120 s según los milisegundos acumulados.
+- Parámetros agrupados en Tarjeta.pde. Masa 1, k = 144, c = 10,5 en la ida y 16,5 en el regreso para limitar el sobrepaso en los bordes. Para el tamaño se usa k = 144 y c = 24 (amortiguación crítica). El error aplica una velocidad inicial horizontal de 270 px/s, k = 2500 y c = 16, sin giro. El aviso rojo dura 1500 ms.
+- Al estar posición y tamaño a 0,25 px o menos del objetivo y sus velocidades a 2,5 px/s o menos, se fijan los valores exactos y se anulan las velocidades. Límite de seguridad de 2500 ms por trayecto. Cada partida crea tarjetas nuevas en reposo.
+- Compilación correcta con processing-java --build. Pruebas temporales con las diez casillas a 30, 60 y 120 FPS simulados. Se contrastaron los pasos de integración, oscilaciones decrecientes, límites de ventana, estabilidad y retorno exacto. Vibración máxima observada de 3,9 px. Tres partidas con 10, 0 y 5 aciertos llegaron a RESULTADO. Se comprobaron los relojes, bloqueos, marcos, giros, imágenes y progresión.
+- Pendiente de valorar la fluidez real, el sobrepaso y la vibración en Processing antes de avanzar al paso 3.

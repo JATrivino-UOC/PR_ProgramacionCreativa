@@ -241,12 +241,13 @@ class Juego {
       // La recuperación sigue siendo inmediata. La exposición empieza al terminar el giro.
       solicitarPista.establecerHabilitado(false);
       turno = EstadoTurno.REVELANDO;
-      elegida.iniciarVolteo(true, millis());
+      elegida.iniciarViaje(true, millis());
       return;
     } else {
       resultados.put(actual.id, ResultadoRecuerdo.NO_RECUPERADO);
     }
-    // Un error solo muestra el borde rojo, sin girar la tarjeta.
+    // La vibración se amortigua dentro del aviso rojo, sin revelar la foto.
+    elegida.iniciarVibracion(millis());
     iniciarAviso(EstadoTurno.RESPUESTA);
   }
 
@@ -298,9 +299,10 @@ class Juego {
     }
 
     int ahora = millis();
+    if (seleccionada != null) seleccionada.actualizarMovimiento(ahora);
     if (turno == EstadoTurno.REVELANDO || turno == EstadoTurno.OCULTANDO) {
       seleccionada.actualizarVolteo(ahora);
-      if (!seleccionada.volteoFinalizado()) return;
+      if (!seleccionada.volteoFinalizado() || !seleccionada.movimientoFinalizado()) return;
       if (turno == EstadoTurno.REVELANDO) {
         iniciarAviso(EstadoTurno.RESPUESTA);
         return;
@@ -309,7 +311,7 @@ class Juego {
       if (ahora - inicioRespuesta < DURACION_RESPUESTA_MS) return;
       if (seleccionada != null && recuperada(seleccionada)) {
         turno = EstadoTurno.OCULTANDO;
-        seleccionada.iniciarVolteo(false, ahora);
+        seleccionada.iniciarViaje(false, ahora);
         return;
       }
     }
@@ -332,10 +334,15 @@ class Juego {
     dibujarTiempoRecuperacion(relojRecuperacion.tiempoRestante(), total);
     Tarjeta encima = tarjetaBajoCursor();
     for (Tarjeta tarjeta : tarjetas) {
-      tarjeta.dibujarRecuperacion(recuperada(tarjeta), tarjeta == seleccionada,
+      if (tarjeta == seleccionada) continue;
+      tarjeta.dibujarRecuperacion(recuperada(tarjeta), false,
         tarjeta == encima, tarjeta == pulsada);
     }
     solicitarPista.dibujar();
+    // Una sola representación de la tarjeta seleccionada, sobre toda la interfaz.
+    if (seleccionada != null) {
+      seleccionada.dibujarRecuperacion(recuperada(seleccionada), true, false, false);
+    }
     return encima != null || solicitarPista.bajoCursor();
   }
 

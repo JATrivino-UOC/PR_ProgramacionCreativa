@@ -9,6 +9,24 @@ class Tarjeta {
   // Geometría compartida por el dibujo y la detección en recuperación.
   private final float rx, ry;
   private final float anchoRec = 140, altoRec = 103;
+  // Unidades de la simulación: píxeles, segundos y una unidad de masa.
+  // El muelle de ida oscila. Al volver, una amortiguación mayor limita
+  // el sobrepaso cerca del borde derecho. El tamaño usa amortiguación crítica.
+  private final float MASA = 1;
+  private final float K_MUELLE = 144;
+  private final float C_IDA = 10.5, C_VUELTA = 16.5, C_TAMANO = 24;
+  private final float K_ERROR = 2500, C_ERROR = 16, IMPULSO_ERROR = 270;
+  private final int PASOS_POR_SEGUNDO = 120;
+  private final float PASO = 1.0 / PASOS_POR_SEGUNDO;
+  private final float TOL_POS = 0.25, TOL_VEL = 2.5;
+  private final int LIMITE_MS = 2500;
+  private final PVector origen, posicion, objetivo, tamano, tamanoObjetivo;
+  private final PVector velocidad = new PVector();
+  private final PVector velocidadTamano = new PVector();
+  private boolean moviendo, vibrando;
+  private float amortiguacion;
+  private int inicioMovimiento, pasosIntegrados;
+
   final int numero;
   final Recuerdo recuerdo;
   final float x, y, ancho, alto;
@@ -18,11 +36,91 @@ class Tarjeta {
     this.numero = numero;
     rx = 450 + ((numero - 1) % 5) * 152;
     ry = 360 + ((numero - 1) / 5) * 115;
+    // Cada partida crea tarjetas nuevas en reposo en su casilla.
+    origen = new PVector(rx + anchoRec / 2, ry + altoRec / 2);
+    posicion = origen.copy();
+    objetivo = origen.copy();
+    tamano = new PVector(anchoRec, altoRec);
+    tamanoObjetivo = tamano.copy();
     this.recuerdo = recuerdo;
     this.x = x;
     this.y = y;
     this.ancho = ancho;
     this.alto = alto;
+  }
+
+  // La ida y el regreso comparten la física y el reloj del volteo.
+  void iniciarViaje(boolean ida, int ahora) {
+    if (ida) {
+      objetivo.set(640, 360);
+      tamanoObjetivo.set(320, 240);
+    } else {
+      objetivo.set(origen);
+      tamanoObjetivo.set(anchoRec, altoRec);
+    }
+    amortiguacion = ida ? C_IDA : C_VUELTA;
+    iniciarMovimiento(ahora, false);
+    iniciarVolteo(ida, ahora);
+  }
+
+  // El error mantiene el objetivo en la casilla y solo aporta velocidad en X.
+  void iniciarVibracion(int ahora) {
+    objetivo.set(origen);
+    tamanoObjetivo.set(anchoRec, altoRec);
+    amortiguacion = C_ERROR;
+    iniciarMovimiento(ahora, true);
+    velocidad.x = IMPULSO_ERROR;
+  }
+
+  private void iniciarMovimiento(int ahora, boolean error) {
+    moviendo = true;
+    vibrando = error;
+    inicioMovimiento = ahora;
+    pasosIntegrados = 0;
+    velocidad.set(0, 0);
+    velocidadTamano.set(0, 0);
+  }
+
+  // Ley de Hooke y rozamiento viscoso. Cada componente del vector
+  // se integra de forma independiente, tanto en posición como en tamaño.
+  private void integrar(PVector valor, PVector meta, PVector v, float k, float c) {
+    PVector fuerzaElastica = PVector.sub(valor, meta).mult(-k);
+    PVector fuerzaAmortiguacion = PVector.mult(v, -c);
+    PVector fuerzaResultante = PVector.add(fuerzaElastica, fuerzaAmortiguacion);
+    PVector aceleracion = PVector.div(fuerzaResultante, MASA);
+
+    // Euler semiimplícito: la posición utiliza la velocidad recién calculada.
+    v.add(PVector.mult(aceleracion, PASO));
+    valor.add(PVector.mult(v, PASO));
+  }
+
+  // Integra solo los pasos completos pendientes desde el fotograma anterior.
+  // El tiempo acumulado conserva la fracción de paso entre fotogramas.
+  void actualizarMovimiento(int ahora) {
+    if (!moviendo) return;
+    int transcurrido = ahora - inicioMovimiento;
+    int pasos = min(transcurrido, LIMITE_MS) * PASOS_POR_SEGUNDO / 1000;
+    while (pasosIntegrados < pasos) {
+      integrar(posicion, objetivo, velocidad, vibrando ? K_ERROR : K_MUELLE, amortiguacion);
+      if (!vibrando) integrar(tamano, tamanoObjetivo, velocidadTamano, K_MUELLE, C_TAMANO);
+      pasosIntegrados++;
+    }
+
+    // Pasar por el objetivo con velocidad alta no basta para detenerse.
+    boolean estable = posicion.dist(objetivo) <= TOL_POS && velocidad.mag() <= TOL_VEL
+      && tamano.dist(tamanoObjetivo) <= TOL_POS && velocidadTamano.mag() <= TOL_VEL;
+    if (estable || transcurrido >= LIMITE_MS) {
+      posicion.set(objetivo);
+      tamano.set(tamanoObjetivo);
+      velocidad.set(0, 0);
+      velocidadTamano.set(0, 0);
+      moviendo = false;
+      vibrando = false;
+    }
+  }
+
+  boolean movimientoFinalizado() {
+    return !moviendo;
   }
 
   // Compartir el instante de inicio sincroniza las tarjetas de memorización.
@@ -109,12 +207,15 @@ class Tarjeta {
   void dibujarRecuperacion(boolean recuperada, boolean elegida, boolean encima, boolean pulsada) {
     pushStyle();
     pushMatrix();
-    aplicarVolteo(rx, ry, anchoRec, altoRec);
+    // El centro físico permanece fijo durante la escala horizontal del giro.
+    float izquierda = posicion.x - tamano.x / 2;
+    float arriba = posicion.y - tamano.y / 2;
+    aplicarVolteo(izquierda, arriba, tamano.x, tamano.y);
     if (visible && recuperada && elegida) {
-      dibujarMarco(rx, ry, anchoRec, altoRec);
-      dibujarCaraVisible(rx, ry, anchoRec, altoRec);
+      dibujarMarco(izquierda, arriba, tamano.x, tamano.y);
+      dibujarCaraVisible(izquierda, arriba, tamano.x, tamano.y);
     } else {
-      dibujarReverso(rx, ry, anchoRec, altoRec);
+      dibujarReverso(izquierda, arriba, tamano.x, tamano.y);
     }
 
     rectMode(CORNER);
@@ -122,14 +223,14 @@ class Tarjeta {
       noFill();
       stroke(recuperada ? ACIERTO : ERROR);
       strokeWeight(4);
-      rect(rx, ry, anchoRec, altoRec, 7);
+      rect(izquierda, arriba, tamano.x, tamano.y, 7);
     } else if (encima) {
       // La pulsación oscurece la tarjeta sin cambiar el área de clic.
       if (pulsada) fill(VERDE_OSCURO, 85);
       else fill(DORADO, 45);
       stroke(pulsada ? CREMA : PERGAMINO);
       strokeWeight(2);
-      rect(rx, ry, anchoRec, altoRec, 7);
+      rect(izquierda, arriba, tamano.x, tamano.y, 7);
     }
     popMatrix();
     popStyle();
