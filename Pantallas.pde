@@ -202,8 +202,94 @@ void dibujarTiempoMemoria(int restante, int duracion) {
   popStyle();
 }
 
-// Vista provisional con las mismas tarjetas, ahora ocultas.
-void dibujarRecuperacion(Tarjeta[] tarjetas) {
-  dibujarFondoConTitulo("Recupera mis recuerdos", 83);
-  for (Tarjeta tarjeta : tarjetas) tarjeta.dibujar();
+// La fase indica el avance del recorrido, independiente de la memoria recuperada.
+void dibujarRecuperacion(Tarjeta[] tarjetas, String indicador, String relato) {
+  dibujarFondoConTitulo("Recupera mis recuerdos", 82);
+  pushStyle();
+  textAlign(CENTER, CENTER);
+  textFont(fuenteNegrita, 27);
+  fill(CREMA);
+  text(indicador, width / 2, 127);
+
+  dibujarMemoriaPersonal();
+  dibujarRelato(relato);
+
+  // Reutilizamos las mismas tarjetas en dos filas de cinco.
+  for (int i = 0; i < tarjetas.length; i++) {
+    int x = 450 + (i % 5) * 152;
+    int y = 360 + (i / 5) * 115;
+    tarjetas[i].dibujarReverso(x, y, 140, 103);
+  }
+
+  // Referencia visual de 30 segundos. No hay cuenta atrás en esta pantalla.
+  textFont(fuenteTitulo, 27);
+  fill(CREMA);
+  text("30 s", 490, 625);
+  dibujarBarraRecuperacion(546, 617, 362, 1);
+  popStyle();
+}
+
+// El retrato conserva su marco, inclinación y difuminado inicial.
+void dibujarMemoriaPersonal() {
+  personaje.dibujarRetrato(250, 334, 276, 4);
+  textFont(fuenteNegrita, 30);
+  fill(CREMA);
+  text("Memoria recuperada", 250, 536);
+  textFont(fuenteTitulo, 39);
+  fill(DORADO);
+  text("0 %", 250, 584);
+  dibujarBarraRecuperacion(100, 617, 300, 0);
+}
+
+// Marco y relleno común para la memoria vacía y el tiempo completo.
+void dibujarBarraRecuperacion(float x, float y, float ancho, float fraccion) {
+  rectMode(CORNER);
+  stroke(DORADO);
+  strokeWeight(1);
+  fill(VERDE_OSCURO);
+  rect(x, y, ancho, 16, 8);
+  if (fraccion > 0) {
+    noStroke();
+    fill(DORADO);
+    rect(x + 3, y + 3, (ancho - 6) * fraccion, 10, 5);
+  }
+}
+
+// Pergamino con espacio para cuatro líneas de texto personal.
+void dibujarRelato(String relato) {
+  pushStyle();
+  rectMode(CORNER);
+  noStroke();
+  fill(0, 100);
+  rect(454, 164, 748, 184, 8);
+  fill(DORADO);
+  rect(450, 158, 748, 184, 8);
+  fill(PERGAMINO);
+  rect(454, 162, 740, 176, 6);
+  stroke(MARRON, 150);
+  strokeWeight(1);
+  fill(CREMA, 75);
+  rect(460, 168, 728, 164, 4);
+  textFont(fuenteNegrita, 28);
+  fill(MARRON);
+  text("Un fragmento de mi pasado...", 824, 190);
+  line(606, 210, 1042, 210);
+
+  // Ajusta las líneas a la anchura real de la cursiva sin cortar palabras.
+  textFont(fuenteCursiva, 25);
+  fill(VERDE_OSCURO);
+  String linea = "";
+  int y = 232;
+  for (String palabra : split(relato, ' ')) {
+    String candidata = linea.isEmpty() ? palabra : linea + " " + palabra;
+    if (textWidth(candidata) > 684) {
+      text(linea, 824, y);
+      y += 27;
+      linea = palabra;
+    } else {
+      linea = candidata;
+    }
+  }
+  text(linea, 824, y);
+  popStyle();
 }

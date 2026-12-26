@@ -26,7 +26,18 @@ class Tarjeta {
 
   // Ambas caras comparten la sombra, el marco y el fondo marrón.
   void dibujar() {
+    if (!visible) {
+      dibujarReverso(x, y, ancho, alto);
+      return;
+    }
     pushStyle();
+    dibujarMarco(x, y, ancho, alto);
+    dibujarCaraVisible();
+    popStyle();
+  }
+
+  // El marco se adapta al espacio de cada pantalla.
+  private void dibujarMarco(float x, float y, float ancho, float alto) {
     rectMode(CORNER);
     noStroke();
     fill(0, 100);
@@ -36,17 +47,17 @@ class Tarjeta {
     fill(MARRON);
     rect(x, y, ancho, alto, 7);
 
-    if (visible) dibujarCaraVisible();
-    else dibujarCaraOculta();
-    popStyle();
   }
 
-  // El reverso solo identifica la posición de la tarjeta.
-  private void dibujarCaraOculta() {
-    textFont(fuenteTitulo, 72);
+  // El tamaño de presentación no modifica la geometría de memorización.
+  void dibujarReverso(float x, float y, float ancho, float alto) {
+    pushStyle();
+    dibujarMarco(x, y, ancho, alto);
+    textFont(fuenteTitulo, min(72, alto * 0.46));
     textAlign(CENTER, CENTER);
     fill(CREMA);
     text(str(numero), x + ancho / 2, y + alto / 2);
+    popStyle();
   }
 
   private void dibujarCaraVisible() {

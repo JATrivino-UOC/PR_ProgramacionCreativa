@@ -37,7 +37,10 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Paso 2. Creado y validado `data/datos/recuerdos.csv` con diez registros y siete columnas.
 
 - [x] Paso 3 completado por el estudiante, incluida la sustitución de la imagen de 2008.
-- [ ] Paso 4 implementado y probado en memoria. Pendiente de revisión visual y funcional del estudiante en Processing.
+- [x] Paso 4. El estudiante confirmó la composición de memorización, la distribución aleatoria y la ocultación de imágenes.
+
+## Bloque 6. Recuperación
+- [ ] Paso 1 implementado y compilado. Pendiente de revisión visual del estudiante en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
@@ -114,3 +117,9 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Compilación correcta mediante processing-java --build. Una prueba temporal sin ventana produjo 100 repartos distintos con los diez ID sin repeticiones y conservó el orden de los datos. Se revisaron las dos vistas renderizadas.
 - Con millis() simulado se comprobaron la pausa, reanudación, ampliación y reinicio, la salida anticipada y el límite de 39 999 a 40 000 ms, también al mantener pulsado el botón. En los tres recorridos se conservó el tablero al simular el avance a la segunda fase.
 - Pendiente de validación por el estudiante con el reloj real. Sin selección de tarjetas, preguntas, ayudas ni animaciones de recuperación.
+
+### Bloque 6, paso 1 · 26 de diciembre de 2026
+- Con asistencia de IA (Codex) se modificaron Juego.pde, Pantallas.pde y Tarjeta.pde. La fase y el turno proceden del progreso. Se muestra provisionalmente el sexto registro del CSV, el más largo. El retrato conserva su marco. La memoria al 0 %, el tiempo de 30 s y la pista deshabilitada son elementos visuales.
+- Los mismos objetos Tarjeta conservan sus asociaciones. El reverso se dibuja a 140 × 103 px en recuperación y la cuadrícula de memorización conserva sus tarjetas de 216 × 200 px.
+- Compilación correcta con processing-java --build. En una prueba temporal de Processing sin ventana se revisó la composición y se comprobó que los diez textos caben en tres líneas como máximo. Se verificaron la geometría original, la identidad del tablero y los números del 1 al 10 sin imágenes de acontecimientos. Tras clics en la pista y una tarjeta y 45 segundos simulados, el estado siguió en RECUPERACION.
+- Pendiente de validar la composición en la ventana del estudiante. No se ha implementado la mecánica de recuperación.

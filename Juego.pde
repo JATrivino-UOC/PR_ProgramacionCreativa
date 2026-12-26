@@ -29,6 +29,7 @@ class Juego {
   private final Recuerdo[] recuerdos;
   private boolean primeraVista;
   private Tarjeta[] tarjetas;
+  private final Boton solicitarPista = new Boton(1069, 625, 258, 54, "Solicitar pista", false);
   private final int DURACION_MEMORIA_MS = 40000;
   private final Temporizador relojMemoria = new Temporizador(DURACION_MEMORIA_MS);
   private final Boton terminarObservacion = new Boton(1046, 625, 320, 56, "Estoy preparado", true);
@@ -119,6 +120,15 @@ class Juego {
     estado = EstadoJuego.RECUPERACION;
   }
 
+  // El sexto registro permite comprobar el espacio con el texto más largo.
+  // El botón deshabilitado solo se dibuja, sin recibir eventos del ratón.
+  private void mostrarRecuperacion() {
+    String indicador = "Fase " + faseActual + " de " + TOTAL_FASES
+      + " · Recuerdo " + (recuerdosResueltosEnFase + 1) + " de " + RECUERDOS_POR_FASE;
+    dibujarRecuperacion(tarjetas, indicador, recuerdos[5].recuerdo);
+    solicitarPista.dibujar();
+  }
+
   // Solo los controles interactivos de la pantalla visible muestran la mano.
   void dibujar() {
     boolean sobreControl = false;
@@ -140,7 +150,7 @@ class Juego {
     case MEMORIZACION:
       if (relojMemoria.haFinalizado()) {
         finalizarMemorizacion();
-        dibujarRecuperacion(tarjetas);
+        mostrarRecuperacion();
         break;
       }
       dibujarMemorizacion(tarjetas);
@@ -158,7 +168,7 @@ class Juego {
       }
       break;
     case RECUPERACION:
-      dibujarRecuperacion(tarjetas);
+      mostrarRecuperacion();
       break;
     }
     cursor(sobreControl ? HAND : ARROW);
