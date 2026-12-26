@@ -30,16 +30,18 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 
 ## Bloque 4. Instrucciones
 - [x] El estudiante dio por finalizado y verificado el bloque 4, incluido el centrado de las cifras.
-- «Estoy preparado» abre la vista provisional MEMORIZACION. El temporizador de 40 segundos se integrará en el siguiente bloque.
+- «Estoy preparado» abre MEMORIZACION. El temporizador de 40 segundos sigue pendiente.
 
 ## Bloque 5. Datos y fotografías
 - [x] Paso 1. El estudiante confirmó la preparación de las diez fotografías históricas.
 - [x] Paso 2. Creado y validado `data/datos/recuerdos.csv` con diez registros y siete columnas.
 
+- [ ] Paso 3 implementado y comprobado en memoria. Pendiente de revisión visual del estudiante en Processing.
+
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
-- Carga del CSV en Processing y documentación de la autoría, procedencia y licencias de las fotografías.
-- Memorización, asignación aleatoria y temporizador de 40 s.
+- Documentación de la autoría, procedencia y licencias de las fotografías.
+- Asignación aleatoria, temporizador de 40 s y volteo de las tarjetas.
 - Recuperación, orden aleatorio de recuerdos, cinco fases, ayuda global, temporizador, resultado por recuerdo.
 - Animación de tarjetas y física; partículas; difuminado progresivo.
 - Resultado final y reinicio.
@@ -93,4 +95,10 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 ### Bloque 5, pasos 1 y 2 · 24 de diciembre de 2026
 - El estudiante preparó las fotografías y facilitó los datos. Con asistencia de IA (Codex) se creó el CSV y se actualizó ESPECIFICACIONES.md. La proclamación de Felipe VI en 2014 sustituye definitivamente al tsunami de Japón en el registro 6.
 - Se comprobó la lectura en UTF-8, la cabecera, los diez identificadores y los siete campos por fila. Los nombres y extensiones coinciden exactamente con los diez archivos de data/acontecimientos/. No se modificaron las fotografías ni las pestañas de Processing.
-- Queda pendiente comprobar la carga en Processing cuando se implemente.
+- Carga comprobada en el paso 3.
+
+### Bloque 5, paso 3 · 26 de diciembre de 2026
+- Con asistencia de IA (Codex) se crearon Recuerdo.pde y Tarjeta.pde y se actualizaron Juego.pde y Pantallas.pde. Al construir Juego en setup se cargan la tabla con cabecera y las diez fotografías una sola vez. Los errores se detallan en consola.
+- Orden provisional del CSV. El número de cada posición es independiente del ID. Tarjetas de 216 × 200 px, separación de 13 px. Esquinas superiores izquierdas en x = 74, 303, 532, 761 y 990, con y = 161 y 374. Fotos completas en un área de 202 × 152 px.
+- Compilación correcta con processing-java --build. Una prueba temporal de Processing sin ventana accedió a MEMORIZACION mediante clics simulados y verificó las diez imágenes, sus proporciones, números y años. Pendiente de revisión en la ventana del estudiante, especialmente la foto vertical y los márgenes.
+- Se reserva la zona inferior para futuros controles. Sin aleatorización, temporizador, interacción, ocultación, volteo ni paso desde MEMORIZACION a RECUPERACION.

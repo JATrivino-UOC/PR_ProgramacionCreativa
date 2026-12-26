@@ -26,8 +26,29 @@ class Juego {
   private int fasesCompletadas;
   private int recuerdosResueltosEnFase;
 
+  private final Recuerdo[] recuerdos;
+  private final Tarjeta[] tarjetas;
+
   Juego() {
+    recuerdos = cargarRecuerdos(TOTAL_FASES * RECUERDOS_POR_FASE);
+    tarjetas = crearTarjetas();
     reiniciarProgreso();
+  }
+
+  // Orden provisional del CSV. Cada posición recibe su propio número visible.
+  private Tarjeta[] crearTarjetas() {
+    int columnas = 5;
+    int ancho = 216;
+    int alto = 200;
+    int espacio = 13;
+    int margen = (width - columnas * ancho - (columnas - 1) * espacio) / 2;
+    Tarjeta[] tablero = new Tarjeta[recuerdos.length];
+    for (int i = 0; i < tablero.length; i++) {
+      int x = margen + (i % columnas) * (ancho + espacio);
+      int y = 161 + (i / columnas) * (alto + espacio);
+      tablero[i] = new Tarjeta(i + 1, recuerdos[i], x, y, ancho, alto);
+    }
+    return tablero;
   }
 
   // Restablece el recorrido sin decidir desde qué pantalla se inicia la partida.
@@ -91,7 +112,7 @@ class Juego {
       sobreControl = estoyPreparado.bajoCursor();
       break;
     case MEMORIZACION:
-      dibujarMemorizacion();
+      dibujarMemorizacion(tarjetas);
       break;
     }
     cursor(sobreControl ? HAND : ARROW);

@@ -77,7 +77,7 @@ void dibujarCamino(Hito[] hitos) {
   popStyle();
 }
 
-// Fondo común de las instrucciones y la vista provisional de memorización.
+// Fondo común de las instrucciones y la pantalla de memorización.
 void dibujarFondoConTitulo(String titulo, float y) {
   pushStyle();
   imageMode(CORNER);
@@ -163,7 +163,20 @@ void dibujarInstrucciones() {
   dibujarRegla(7, 548, "El recorrido consta de cinco fases con dos recuerdos en cada una.");
 }
 
-// Vista provisional sin tarjetas ni cuenta atrás.
-void dibujarMemorizacion() {
-  dibujarFondoConTitulo("Fragmentos del pasado", 125);
+// La zona inferior queda libre para los controles de memorización.
+void dibujarMemorizacion(Tarjeta[] tarjetas) {
+  dibujarFondoConTitulo("Fragmentos del pasado", 83);
+  pushStyle();
+  textAlign(CENTER, CENTER);
+  textFont(fuenteCursiva, 29);
+  fill(CREMA);
+  if (tarjetas.length == 0) {
+    text("No se pudieron cargar los recuerdos. Consulta la consola de Processing.", width / 2, height / 2);
+  } else {
+    text("Memoriza cada fotografía y su número", width / 2, 126);
+    for (Tarjeta tarjeta : tarjetas) {
+      tarjeta.dibujarCaraVisible();
+    }
+  }
+  popStyle();
 }
