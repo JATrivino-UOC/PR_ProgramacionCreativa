@@ -65,7 +65,8 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 ## Bloque 10. Revisión final
 - [x] Revisión visual de las seis pantallas realizada por el estudiante. Versión previa respaldada en GitHub con la etiqueta `v1.0-pre-revision-final`.
 - [x] Paso 2. Revisión y ajustes visuales verificados por el estudiante.
-- [ ] Paso 3. Indicadores por fase y revelación del nombre implementados. Pendiente de validación en Processing.
+- [x] Paso 3. Indicadores por fase y revelación del nombre verificados por el estudiante.
+- [ ] Paso 4. Pruebas funcionales realizadas. Informe pendiente de revisión y comprobaciones manuales.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
@@ -261,3 +262,28 @@ Se comprobó el bucle natural sin saltos manuales. A los 119 s la pista seguía 
 - Con asistencia de IA (Codex) se modificaron Juego.pde, Hito.pde y Pantallas.pde. recuperadosEnFase() consulta los dos relatos de la fase en ordenRecuerdos y cuenta los resultados RECUPERADO por ID. No se guarda otro contador. CAMINO solo dibuja etiquetas de fases completadas. La quinta sigue conduciendo directamente a RESULTADO.
 - Indicadores de 48 × 26 px centrados 57 px bajo cada hito, fondo verde oscuro, esquinas de 5 px y Cormorant Garamond Bold de 22 px en crema. reflexionFinal() revela el nombre Daniel únicamente al 100 %.
 - Compilación correcta con processing-java. Cinco partidas simuladas con pista, errores, vencimientos y aciertos, incluidos tres reinicios y una secuencia de 0/2, 1/2, 2/2, 0/2 y 2/2. Se comprobaron los cinco cálculos, las etiquetas visibles en cada regreso al camino y las reflexiones de los once porcentajes. Capturas revisadas sin cortes en los indicadores ni en las dos líneas del pergamino.
+
+### Bloque 10, paso 4 · Revisión funcional general
+
+Revisión con asistencia de IA (Codex). Compilación correcta con processing-java --build. Sin cambios en los PDE ni en los recursos. Se usaron pruebas temporales fuera del proyecto, sin controles de depuración. No se reprodujeron errores críticos ni funcionales inequívocos con los datos actuales.
+
+#### Ejecución en ventanas reales
+- Processing 4.3.3, Sound 2.4.0, Java2D, 1280 × 720, ratón automatizado y reloj real. Se recorrió desde INICIO hasta el segundo relato tras un acierto. En dos ejecuciones adicionales se fijó RESULTADO directamente para cerrar con Salir y con el evento de ventana. Ambas liberaron el audio y terminaron con código 0.
+- Medias de los primeros 20 dibujos por pantalla, en ms, medidas dentro de draw(). INICIO 97, CAMINO 86, INSTRUCCIONES 89, MEMORIZACION 100 y RECUPERACION 96 y 89 en los dos relatos. RESULTADO 99 en dos muestras de 20 tras cinco dibujos iniciales. Muestras breves de cuatro dibujos por etapa del acierto entre 89 y 103 ms. No equivalen a FPS sostenidos ni predicen el rendimiento en otro equipo.
+
+#### Simulaciones aisladas con el código compilado
+- Una instancia, 11 partidas, 10 reinicios mediante Volver a jugar. Aciertos en orden 10, 0, 1, 2, 3, 4, 6, 7, 8, 9 y 5. Los 110 relatos dieron 55 aciertos, 42 errores y 13 vencimientos. Se alcanzaron los once porcentajes. Se comprobaron número, año, foto, borde por ID, barra, reflexiones y Daniel solo al 100 %. Se conservaron las asociaciones, los dos relatos por fase y los indicadores hasta RESULTADO. Se verificaron los reinicios de progreso, retrato, pista, relojes, partículas y estados de hitos.
+- Reloj simulado. Memorización anticipada y automática a 40 s, giro de 800 ms. Pista al quedar 1 ms de 30 s, saldo de 15001 ms, segundo uso bloqueado. También se probó con 1 s restante y al vencer. Si al soltar o detener el reloj ya queda cero, vence el plazo. Si queda 1 ms al detenerlo, se acepta la selección. Los avisos duraron 1500 ms. Se contrastaron los colores a 10, 5 y 0 s, el cruce del límite del entero de millis() y la ausencia de saldos negativos en los casos probados.
+- Clics repetidos, arrastres dentro y fuera y entre elementos, hitos inactivos, tarjeta recuperada, error sobre una tarjeta correcta del turno siguiente, liberación tras cambiar de turno y controles de sonido durante animaciones. Se comprobó que los intentos cancelados ensayados no emitieron efectos ni resolvieron el turno.
+- Dos series de 10000 parejas de mezclas, la segunda con creación de tarjetas. En esta última hubo 9982 órdenes de tarjetas distintos y 10103 coincidencias de posición entre ambos órdenes sobre 100000 comparaciones. Cada permutación contenía los diez ID. Es una comprobación de coherencia, no una prueba estadística de independencia.
+- Diez casillas a 30, 60 y 120 FPS simulados y con saltos de 5 s. Ida, regreso y vibración, giro a 399/400/800 ms, un rebote por ida, dimensiones dentro de la ventana y retorno exacto. Los 55 aciertos emitieron 45 partículas escalonadas cada uno. Se verificaron puntos de origen, extinción, salto de 2 s durante la emisión, una transición de 700 ms y limpieza. Se contrastó la huella de píxeles del retrato original. Los tiempos simulados no miden rendimiento gráfico.
+- Nueve reproductores reales, cuatro combinaciones de sonido y preferencias conservadas. Se comprobaron amplitudes internas, botón al 5 %, música al 15 % o cero, avance sin reinicio, secuencias de efectos y parada al silenciar. No se escuchó la salida física.
+- Memoria Java usada tras solicitar GC, en MiB, en las once partidas con audio y renderizado fuera de pantalla: 365, 367, 371, 375, 377, 379, 375, 375, 377, 377 y 379. En otra serie de 101 reinicios directos con dibujo y sonido simulado, 313 al inicio y 309 en los índices 25, 50, 75 y 100. Sin crecimiento continuo demostrado. No se midió memoria nativa ni una sesión de varias horas.
+
+#### Revisión estática e incidencias reservadas
+- Juego.reiniciarPartida() usa dos copias mezcladas por Fisher-Yates. Los recursos se cargan al inicio. La selección se valida por ID y se cierra con el reloj detenido. Los estados de respuesta evitan nuevas resoluciones. Se revisaron las fórmulas de barras y segundos, el halo, los símbolos y la leyenda, la amortiguación y los límites de seguridad. Las operaciones con PVector en Tarjeta.integrar() crean objetos temporales. No se ha demostrado que sean un cuello de botella.
+- **Técnica, pausa del primer acierto.** En Juego.pde, confirmarRespuesta(), seleccionar la primera respuesta correcta. Se espera iniciar el giro con prontitud. El clic tardó 835 ms. En Personaje.pde, prepararTransicion() y retratoConFiltro(), preparar por separado el 10 % tardó 693–838 ms en cuatro muestras. BLUR síncrono precede al viaje. Evaluar preparar y reutilizar niveles fuera del clic midiendo memoria y arranque, sin cambiar la secuencia.
+- **Técnica, coste de dibujo.** En Juego.dibujar() y las funciones de Pantallas.pde, recorrer las pantallas y medir draw(). Frente al objetivo de 60 FPS (16,7 ms por cuadro), las medias fueron 86–100 ms en este entorno. Posibles factores son el renderizador y el escalado reiterado del fondo de 4752 × 3168 y otras imágenes. Confirmar con perfilado local antes de valorar copias al tamaño de uso. No se cambió la apariencia.
+- **Técnica preventiva, datos externos.** Recuerdo.pde, cargarRecuerdos(), comprueba cantidad y campos pero no unicidad de ID. Con dos filas del mismo ID, Juego.resultados compartiría una clave y la segunda respuesta podría quedar sin selección válida. Deducción estática, no reproducida con el CSV válido. Valorar validar la unicidad al importar si se sustituyen los datos.
+
+Pendiente del estudiante en Processing: comprobar fluidez y pausa del primer acierto, legibilidad de símbolos y barras en movimiento, clics reales al límite, mezcla audible, continuidad del bucle y cierre. No se inicia el paso 5.
