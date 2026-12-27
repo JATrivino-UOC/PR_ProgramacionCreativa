@@ -264,21 +264,26 @@ void dibujarBarraRecuperacion(float x, float y, float ancho, float fraccion, col
   }
 }
 
-// Pergamino con espacio para cuatro líneas de texto personal.
-void dibujarRelato(String relato, String pista) {
-  pushStyle();
+// El pergamino final es más bajo para dejar espacio a las fotografías.
+void dibujarPanelNarrativo(float alto) {
   rectMode(CORNER);
   noStroke();
   fill(0, 100);
-  rect(454, 164, 748, 184, 8);
+  rect(454, 164, 748, alto, 8);
   fill(DORADO);
-  rect(450, 158, 748, 184, 8);
+  rect(450, 158, 748, alto, 8);
   fill(PERGAMINO);
-  rect(454, 162, 740, 176, 6);
+  rect(454, 162, 740, alto - 8, 6);
   stroke(MARRON, 150);
   strokeWeight(1);
   fill(CREMA, 75);
-  rect(460, 168, 728, 164, 4);
+  rect(460, 168, 728, alto - 20, 4);
+}
+
+// El relato y la pista mantienen su panel de 184 píxeles.
+void dibujarRelato(String relato, String pista) {
+  pushStyle();
+  dibujarPanelNarrativo(184);
   // Solo se compacta el texto cuando el turno incluye una pista.
   boolean conPista = !pista.isEmpty();
   textFont(fuenteNegrita, conPista ? 25 : 28);
@@ -317,7 +322,70 @@ void dibujarRelato(String relato, String pista) {
   popStyle();
 }
 
-// Vista provisional al terminar los diez recuerdos.
-void dibujarResultado() {
-  dibujarFondoConTitulo("Fragmentos recuperados", 83);
+// La reflexión depende exclusivamente del porcentaje final de la partida.
+// Los saltos separan las dos líneas de cada mensaje dentro del pergamino.
+String reflexionFinal(int porcentaje) {
+  if (porcentaje == 0) {
+    return "Todavía no consigo recordar mi pasado,\npero este puede ser el comienzo de un nuevo camino.";
+  }
+  if (porcentaje <= 40) {
+    return "Algunos recuerdos empiezan a regresar. Todavía quedan\nmuchos fragmentos de mi historia por descubrir.";
+  }
+  if (porcentaje <= 70) {
+    return "Poco a poco, las piezas de mi pasado empiezan a encajar.\nAhora siento que estoy recuperando una parte de mí.";
+  }
+  if (porcentaje <= 90) {
+    return "Casi todos mis recuerdos han regresado. Estoy muy cerca\nde reconstruir la historia de quien fui.";
+  }
+  return "Ahora los recuerdos vuelven a formar parte de mí. He recuperado\nlos fragmentos de mi pasado y puedo mirar hacia el futuro.";
+}
+
+// La forma distingue ambos resultados incluso sin percibir los colores.
+void dibujarMarcaResultado(float x, float y, boolean acierto) {
+  pushStyle();
+  ellipseMode(CENTER);
+  noStroke();
+  fill(acierto ? ACIERTO : ERROR);
+  circle(x, y, 18);
+  strokeWeight(2);
+  if (acierto) {
+    stroke(VERDE_OSCURO);
+    line(x - 5, y, x - 1, y + 4);
+    line(x - 1, y + 4, x + 5, y - 4);
+  } else {
+    stroke(CREMA);
+    line(x - 4, y, x + 4, y);
+  }
+  popStyle();
+}
+
+// El retrato conserva la nitidez alcanzada al finalizar el último turno.
+void dibujarResultado(int porcentaje) {
+  dibujarFondoConTitulo("Fragmentos recuperados", 82);
+  pushStyle();
+  textAlign(CENTER, CENTER);
+  textFont(fuenteCursiva, 29);
+  fill(CREMA);
+  text("Un nuevo comienzo", 640, 127);
+  dibujarMemoriaPersonal(porcentaje);
+
+  dibujarPanelNarrativo(120);
+  textFont(fuenteNegrita, 27);
+  fill(MARRON);
+  text("Mis recuerdos...", 824, 184);
+  line(606, 201, 1042, 201);
+  textFont(fuenteCursiva, 24);
+  textLeading(27);
+  fill(VERDE_OSCURO);
+  text(reflexionFinal(porcentaje), 824, 234);
+
+  // La leyenda comparte los símbolos del pie de las tarjetas.
+  dibujarMarcaResultado(568, 578, true);
+  dibujarMarcaResultado(832, 578, false);
+  textAlign(LEFT, CENTER);
+  textFont(fuenteNegrita, 22);
+  fill(CREMA);
+  text("Recuerdo recuperado", 586, 578);
+  text("Recuerdo no recuperado", 850, 578);
+  popStyle();
 }

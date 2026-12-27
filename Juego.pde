@@ -18,6 +18,10 @@ class Juego {
   private EstadoJuego estado = EstadoJuego.INICIO;
   private Boton comenzar = new Boton(390, 495, 270, 64, "Comenzar", true);
 
+  // Solo se dibujan en RESULTADO. Las acciones se incorporarán en el paso 2.
+  private final Boton volverAJugar = new Boton(694, 631, 260, 54, "Volver a jugar", true);
+  private final Boton salir = new Boton(966, 631, 220, 54, "Salir", true);
+
   private final Boton estoyPreparado = new Boton(640, 628, 400, 58, "Comenzar a memorizar", true);
 
   // Posiciones iniciales sobre el sendero para el lienzo de 1280 × 720.
@@ -443,7 +447,14 @@ class Juego {
       sobreControl = mostrarRecuperacion();
       break;
     case RESULTADO:
-      dibujarResultado();
+      dibujarResultado(porcentajeMemoria());
+      // El resultado pertenece al ID del relato, independientemente de los
+      // errores cometidos al elegir esta tarjeta en otros turnos.
+      for (Tarjeta tarjeta : tarjetas) {
+        tarjeta.dibujarResultado(recuperada(tarjeta));
+      }
+      volverAJugar.dibujar();
+      salir.dibujar();
       break;
     }
     cursor(sobreControl ? HAND : ARROW);

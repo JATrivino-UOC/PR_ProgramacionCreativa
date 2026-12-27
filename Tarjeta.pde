@@ -254,9 +254,28 @@ class Tarjeta {
     return new PVector(posicion.x + random(-mitadX, mitadX), centroY + random(-mitadY, mitadY));
   }
 
+  // Vista estática: se conservan el número, la foto y la columna de la partida.
+  // El dibujo no cambia la cara ni la geometría de las otras pantallas.
+  void dibujarResultado(boolean acierto) {
+    float arriba = 294 + ((numero - 1) / 5) * 134;
+    float altura = 122;
+    pushStyle();
+    dibujarMarco(rx, arriba, anchoRec, altura);
+    dibujarCaraVisible(rx, arriba, anchoRec, altura, true);
+    noFill();
+    stroke(acierto ? ACIERTO : ERROR);
+    strokeWeight(4);
+    rect(rx, arriba, anchoRec, altura, 7);
+    dibujarMarcaResultado(rx + 64, arriba + altura - 14, acierto);
+    popStyle();
+  }
+
   // El pie compacto deja más espacio a la fotografía durante el acierto.
   private void dibujarCaraVisible(float x, float y, float ancho, float alto) {
-    boolean compacta = alto == altoRec;
+    dibujarCaraVisible(x, y, ancho, alto, alto == altoRec);
+  }
+
+  private void dibujarCaraVisible(float x, float y, float ancho, float alto, boolean compacta) {
     // La menor escala permite ver la foto completa, incluso si es vertical.
     float anchoFoto = ancho - 14;
     float altoFoto = alto - (compacta ? 34 : 48);
