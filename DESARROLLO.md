@@ -314,3 +314,13 @@ Se unificaron ambos pasos tras validar la restauración. Con asistencia de IA (C
 - Los metadatos C2PA de camino_memoria.png y 03_crisis_financiera.png indican generación con ChatGPT (gpt-image). La crisis es una recreación. Pendiente documentar instrucciones, material de partida y retoques, así como la elaboración de los relatos y del collage del WIP. La interfaz dinámica se dibuja en Processing.
 - Separar decisiones, aportaciones y pruebas manuales del estudiante de la asistencia de ChatGPT y de la generación, modificación, depuración, pruebas y documentación de código con Codex. Confirmar con el profesorado el criterio del 60 % original, sin estimar porcentajes de autoría. Distinguir las fuentes consultadas ahora de las utilizadas durante el desarrollo.
 - Solo revisión documental. Sin cambios en los PDE ni en data/. Quedan pendientes la validación del estudiante y la bibliografía definitiva de la memoria.
+
+
+## Bloque 10, paso 9 — Última revisión del código
+
+- Con asistencia de Codex se revisaron las doce pestañas y se añadieron cabeceras breves en castellano. Se aclararon las unidades, la mezcla Fisher-Yates, el control de los turnos, la ley de Hooke, la segunda ley de Newton, Euler semiimplícito y la sincronización de luces, retrato y sonido.
+- Se separó el dibujo de la memorización del selector de pantallas. Se simplificaron la selección del control de sonido, el volumen fijo de la música y la liberación de la pista. Se usaron circle(), QUARTER_PI y textFont() con tamaño, y se evitaron operaciones repetidas en la lectura del CSV y la medición de la pista. Sin cambios en parámetros físicos, tiempos, recursos ni dependencias.
+- Respecto a da2efef, las líneas de código pasan de 1643 a 1642, los comentarios de 219 a 246 y las líneas en blanco de 205 a 217. Total de 2067 a 2105.
+- Compilación correcta con processing-java antes y después. Cuatro partidas por versión con reloj y clics simulados recorrieron las seis pantallas y cinco fases con resultados del 100 %, 0 %, 100 % y 50 %. Se comprobaron los relojes, la pista, los resultados, los movimientos, las partículas, el fundido de 700 ms, la nitidez, el nombre Daniel y el reinicio. Coincidió la huella conjunta de 175 fotogramas por versión.
+- Se probaron las cuatro combinaciones de sonido y las amplitudes de reproducción. Dos ejecuciones con ventana liberaron el audio al salir por botón y al cerrar la ventana. Las huellas SHA-256 de los 31 archivos de data/ permanecieron intactas. Pruebas fuera del proyecto.
+- Pendiente de validación visual, funcional y auditiva del estudiante. No se ha iniciado la preparación de la entrega ni la redacción de la memoria.

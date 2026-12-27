@@ -1,4 +1,9 @@
-// Cada efecto conserva su archivo y su amplitud, independientes de la música.
+/*
+ * La clase Sonido gestiona la música y los efectos del juego.
+ * Permite activar cada grupo por separado y libera las pistas al cerrar.
+ */
+
+// Archivo y volumen de cada efecto.
 enum Efecto {
   BOTON("boton", 0.05f),
   VOLTEO("volteo", 0.65f),
@@ -18,24 +23,23 @@ enum Efecto {
   }
 }
 
-// Gestiona la música y los efectos durante toda la ejecución del juego.
 class Sonido {
   final String RUTA_MUSICA = "sonidos/musica_ambiental.mp3";
   // Amplitud inicial del 15 % para dejar espacio a los efectos sonoros.
   final float VOLUMEN_MUSICA = 0.15f;
   SoundFile musica;
   final HashMap<Efecto, SoundFile> efectos = new HashMap<Efecto, SoundFile>();
-  // Preferencias de la sesión independientes del progreso de la partida.
+
+  // Al volver a jugar se mantienen las preferencias de sonido.
   private boolean musicaActiva = true;
   private boolean efectosActivos = true;
 
   // La pista sigue avanzando en silencio sin perder la posición del bucle.
   void activarMusica(boolean activa) {
     musicaActiva = activa;
-    establecerVolumen(VOLUMEN_MUSICA);
+    actualizarVolumenMusica();
   }
 
-  // La preferencia es independiente del estado de reproducción del archivo.
   boolean musicaActivada() {
     return musicaActiva;
   }
@@ -85,14 +89,14 @@ class Sonido {
     }
   }
 
-  // Una confirmación rápida sustituye al mismo efecto sin cortar otros sonidos.
+  // Repetir un efecto lo reinicia sin interrumpir los demás.
   void reproducir(Efecto efecto) {
     if (!efectosActivos) return;
     SoundFile pista = efectos.get(efecto);
     if (pista == null) return;
     try {
       if (pista.isPlaying()) pista.stop();
-      // Sound 2.4.0 restablece la amplitud al arrancar, incluso con play(1, volumen).
+      // Sound 2.4.0 restablece el volumen al empezar. Hay que ajustarlo después de play().
       pista.play();
       pista.amp(efecto.volumen);
     } catch (RuntimeException | LinkageError fallo) {
@@ -100,11 +104,10 @@ class Sonido {
     }
   }
 
-  // Silencia los restos de la partida sin descargar las pistas ni tocar la música.
+  // Corta los efectos del turno anterior sin interrumpir la música.
   void detenerEfectos() {
     for (SoundFile pista : efectos.values()) detenerPista(pista);
   }
-
 
   // Se llama una vez en setup. Un fallo de audio permite seguir jugando.
   void cargarMusica(PApplet aplicacion) {
@@ -117,31 +120,25 @@ class Sonido {
       if (musica == null || estaSonando()) return;
       // loop() inicializa la amplitud del reproductor antes de aplicar el volumen.
       musica.loop();
-      establecerVolumen(VOLUMEN_MUSICA);
+      actualizarVolumenMusica();
     } catch (RuntimeException | LinkageError fallo) {
       println("No se pudo reproducir " + RUTA_MUSICA + ": " + fallo);
       liberarMusica();
     }
   }
 
-  // Limita la amplitud al intervalo admitido por el juego.
-  void establecerVolumen(float volumen) {
-    if (musica != null) musica.amp(musicaActiva ? constrain(volumen, 0, 1) : 0);
+  // Silenciar el bucle conserva la posición de reproducción.
+  private void actualizarVolumenMusica() {
+    if (musica != null) musica.amp(musicaActiva ? VOLUMEN_MUSICA : 0);
   }
 
-  // Consulta el estado real de la pista sin duplicarlo en una variable.
   boolean estaSonando() {
     return musica != null && musica.isPlaying();
   }
 
-  // Detiene la pista sin tener que volver a cargarla.
-  void detenerMusica() {
-    if (musica != null) detenerPista(musica);
-  }
-
   // Suelta la referencia incluso si el dispositivo de audio ha fallado.
   void liberarMusica() {
-    detenerMusica();
+    if (musica != null) detenerPista(musica);
     musica = null;
   }
 

@@ -1,4 +1,8 @@
-// Pantallas previstas para el recorrido completo de la partida.
+/*
+ * La clase Juego coordina las pantallas, las fases y los turnos.
+ * Gestiona los clics y sincroniza las respuestas, las animaciones y el sonido.
+ */
+
 enum EstadoJuego {
   INICIO, CAMINO, INSTRUCCIONES, MEMORIZACION, RECUPERACION, RESULTADO
 }
@@ -13,23 +17,20 @@ enum EstadoTurno {
   POR_PRESENTAR, EN_CURSO, REVELANDO, RESPUESTA, RECUPERANDO_MEMORIA, OCULTANDO, TIEMPO_AGOTADO
 }
 
-// Coordina la pantalla activa y dirige las entradas del ratón.
 class Juego {
   // Pantallas y controles de navegación.
   private EstadoJuego estado = EstadoJuego.INICIO;
   private final Boton comenzar = new Boton(390, 495, 270, 64, "Comenzar", true);
   private final Boton comenzarMemorizacion = new Boton(640, 628, 400, 58, "Comenzar a memorizar", true);
-  // Estos controles solo reciben eventos en RESULTADO.
   private final Boton volverAJugar = new Boton(694, 631, 260, 54, "Volver a jugar", true);
   private final Boton salir = new Boton(966, 631, 220, 54, "Salir", true);
 
-  // Con ancho y alto iguales, la zona redondeada de Boton es circular.
-  // Centros comunes al dibujo y al clic, con margen respecto al marco ornamental.
+  // El mismo círculo de 42 px sirve para dibujar el control y detectar el clic.
   private final Boton musica = new Boton(1123, 88, 42, 42, "", true);
   private final Boton efectos = new Boton(1175, 88, 42, 42, "", true);
   private Boton sonidoPulsado;
 
-  // Posiciones iniciales sobre el sendero para el lienzo de 1280 × 720.
+  // Centros y radios de los hitos en píxeles sobre el paisaje de 1280 × 720.
   private final Hito[] hitos = {
     new Hito(1, 120, 318, 30, EstadoHito.ACTIVO),
     new Hito(2, 350, 420, 30, EstadoHito.BLOQUEADO),
@@ -77,7 +78,8 @@ class Juego {
   private final int INTERVALO_EMISION_MS = 10;
   private final int LIMITE_EFECTO_MS = 1900;
   private final ArrayList<Particula> particulas = new ArrayList<Particula>();
-  // El contador de aciertos determina el valor real. Este valor solo se dibuja.
+
+  // El porcentaje dibujado alcanza al contador de aciertos durante el fundido.
   private float porcentajeVisual;
   private int inicioRecuperacion;
   private final int DURACION_RECUPERACION_MS = 700;
@@ -88,7 +90,8 @@ class Juego {
     reiniciarPartida();
   }
 
-  // Fisher-Yates sobre una copia para mantener intactos el CSV y sus identificadores.
+  // Fisher-Yates intercambia cada posición con una elegida al azar entre las pendientes.
+  // Mezclamos una copia para conservar el orden del CSV.
   private Recuerdo[] mezclarRecuerdos() {
     Recuerdo[] mezcla = recuerdos.clone();
     for (int i = mezcla.length - 1; i > 0; i--) {
@@ -122,10 +125,9 @@ class Juego {
     return constrain(aciertos * 10, 0, 100);
   }
 
-  // Punto común de la primera partida y de «Volver a jugar». Se reutilizan las fotos cargadas.
+  // Al volver a jugar se conservan las fotos cargadas y las preferencias de sonido.
   private void reiniciarPartida() {
-    // Dos mezclas independientes. Las tarjetas nuevas nacen en reposo,
-    // sin volteos ni vibración, y conservan los recuerdos originales del CSV.
+    // Una mezcla asigna las fotos a las tarjetas y la otra ordena las preguntas.
     tarjetas = crearTarjetas(mezclarRecuerdos());
     ordenRecuerdos = mezclarRecuerdos();
     // Memoria, transición del retrato y avisos del turno anterior.
@@ -140,7 +142,7 @@ class Juego {
     turno = EstadoTurno.POR_PRESENTAR;
     particulas.clear();
     inicioRespuesta = 0;
-    // Ningún reloj corre hasta que se presenta su pantalla.
+    // Los relojes esperan hasta que se vean las fotos o el relato.
     solicitarPista.establecerTexto("Solicitar pista");
     pistaUsada = false;
     pistaVisible = false;
@@ -152,6 +154,8 @@ class Juego {
     primeraVista = true;
     cerrandoMemorizacion = false;
     terminarObservacion.establecerHabilitado(false);
+
+    // Solo la primera fase queda disponible al empezar.
     faseActual = 1;
     fasesCompletadas = 0;
     recuerdosResueltosEnFase = 0;
@@ -173,8 +177,7 @@ class Juego {
     }
   }
 
-  // El índice empieza en cero. Cuenta los relatos presentados en esa fase
-  // por su ID permanente, independientemente de las tarjetas elegidas.
+  // Cuenta los relatos recuperados en la fase por su ID, aunque se eligiera otra tarjeta.
   private int recuperadosEnFase(int indiceFase) {
     int inicio = indiceFase * RECUERDOS_POR_FASE;
     int total = 0;
@@ -184,8 +187,7 @@ class Juego {
     return total;
   }
 
-  // Llamar una vez al finalizar cada turno, tras los mensajes y animaciones.
-  // Los aciertos, errores y tiempos agotados cuentan igual para el recorrido.
+  // Tras el aviso o la animación, cada turno cuenta para avanzar, incluso si se falló.
   void registrarRecuerdoResuelto() {
     if (estado != EstadoJuego.RECUPERACION) return;
 
@@ -233,7 +235,7 @@ class Juego {
     }
   }
 
-  // Consultar el turno no consume el recuerdo ni modifica la secuencia.
+  // Cada fase ocupa dos posiciones consecutivas en la mezcla de relatos.
   Recuerdo obtenerRecuerdoActual() {
     if (estado != EstadoJuego.RECUPERACION) return null;
     int indice = (faseActual - 1) * RECUERDOS_POR_FASE + recuerdosResueltosEnFase;
@@ -272,7 +274,7 @@ class Juego {
       resultados.put(actual.id, ResultadoRecuerdo.RECUPERADO);
       aciertos++;
       sonido.reproducir(Efecto.ACIERTO);
-      // Preparar el filtro una vez. La nueva foto sigue oculta durante el viaje.
+      // Prepara el filtro ahora y espera a las partículas para mostrar el cambio.
       personaje.prepararTransicion(porcentajeMemoria());
       solicitarPista.establecerHabilitado(false);
       turno = EstadoTurno.REVELANDO;
@@ -296,7 +298,7 @@ class Juego {
     solicitarPista.establecerHabilitado(!pistaUsada);
   }
 
-  // La ayuda pertenece a la partida. Su texto solo dura el turno actual.
+  // La pista se gasta para toda la partida, pero solo se muestra en este turno.
   private void usarPista() {
     if (pistaUsada || turno != EstadoTurno.EN_CURSO) return;
     if (relojRecuperacion.haFinalizado()) {
@@ -328,7 +330,7 @@ class Juego {
     sonido.reproducir(Efecto.TIEMPO_AGOTADO);
   }
 
-  // Solo se ejecuta en la transición del viaje de ida a la exposición.
+  // Las luces salen de la foto en intervalos de 10 ms cuando la tarjeta se estabiliza.
   private void emitirParticulas() {
     sonido.reproducir(Efecto.PARTICULAS);
     for (int i = 0; i < CANTIDAD_PARTICULAS; i++) {
@@ -350,8 +352,8 @@ class Juego {
     }
   }
 
-  // La colección incluye también las luces pendientes de emisión. Su vaciado
-  // normal o por seguridad activa una única transición, incluso con FPS bajos.
+  // Espera a que terminen todas las luces, incluidas las que aún no han salido.
+  // El límite de tiempo evita que la partida se quede esperando.
   private void actualizarAcierto(int ahora) {
     if (turno == EstadoTurno.RESPUESTA) {
       actualizarParticulas(ahora);
@@ -361,8 +363,8 @@ class Juego {
       inicioRecuperacion = ahora;
     }
 
-    // Smoothstep empieza y termina con velocidad nula. El destino siempre
-    // se obtiene de los aciertos, sin sumar incrementos entre fotogramas.
+    // La curva smoothstep suaviza el inicio y el final del fundido de 700 ms.
+    // El marcador y el retrato avanzan juntos hasta el porcentaje ya ganado.
     float t = constrain((ahora - inicioRecuperacion) / float(DURACION_RECUPERACION_MS), 0, 1);
     float avance = t * t * (3 - 2 * t);
     int meta = porcentajeMemoria();
@@ -377,7 +379,7 @@ class Juego {
     }
   }
 
-  // Acierto: giro de apertura, exposición completa y giro de cierre.
+  // El acierto espera los dos viajes de la tarjeta y la recuperación del retrato.
   // Los errores y vencimientos conservan únicamente su aviso de 1,5 segundos.
   private void actualizarRespuesta() {
     if (turno == EstadoTurno.POR_PRESENTAR) return;
@@ -403,8 +405,8 @@ class Juego {
       return;
     }
 
-    // Una sola salida para registrar el turno y preparar el siguiente.
-    // Evita que las colas de error o recuperación invadan el siguiente relato.
+    // Todos los turnos terminan aquí una sola vez.
+    // Corta el sonido antes de presentar el siguiente relato.
     sonido.detenerEfectos();
     turno = EstadoTurno.POR_PRESENTAR;
     seleccionada = null;
@@ -412,6 +414,22 @@ class Juego {
     registrarRecuerdoResuelto();
   }
 
+  // El reloj empieza al mostrar las fotos y se detiene antes del volteo.
+  private boolean mostrarMemorizacion() {
+    dibujarMemorizacion(tarjetas);
+    if (tarjetas.length == 0) return false;
+
+    if (primeraVista) {
+      relojMemoria.iniciar();
+      terminarObservacion.establecerHabilitado(true);
+      primeraVista = false;
+    }
+    dibujarTiempoMemoria(relojMemoria.tiempoRestante(), DURACION_MEMORIA_MS);
+    terminarObservacion.dibujar();
+    return terminarObservacion.bajoCursor();
+  }
+
+  // Dibuja el relato antes de iniciar la cuenta atrás de cada turno.
   private boolean mostrarRecuperacion() {
     String indicador = "Fase " + faseActual + " de " + TOTAL_FASES
       + " · Recuerdo " + (recuerdosResueltosEnFase + 1) + " de " + RECUERDOS_POR_FASE;
@@ -428,11 +446,11 @@ class Juego {
         tarjeta == encima, tarjeta == pulsada);
     }
     solicitarPista.dibujar();
-    // Una sola representación de la tarjeta seleccionada, sobre toda la interfaz.
+    // Dibuja la tarjeta elegida por encima de las demás durante el viaje.
     if (seleccionada != null) {
       seleccionada.dibujarRecuperacion(recuperada(seleccionada), true, false, false);
     }
-    // Última capa, por encima de la tarjeta y del retrato.
+    // Las luces pasan por delante de la tarjeta y del retrato.
     for (Particula luz : particulas) luz.dibujar();
     return encima != null || solicitarPista.bajoCursor();
   }
@@ -462,27 +480,14 @@ class Juego {
       sobreControl = comenzarMemorizacion.bajoCursor();
       break;
     case MEMORIZACION:
-      dibujarMemorizacion(tarjetas);
-      if (tarjetas.length > 0) {
-        // Iniciar tras dibujar las fotos evita consumir tiempo en instrucciones.
-        if (primeraVista) {
-          relojMemoria.iniciar();
-          terminarObservacion.establecerHabilitado(true);
-          primeraVista = false;
-        }
-        dibujarTiempoMemoria(relojMemoria.tiempoRestante(), DURACION_MEMORIA_MS);
-
-        terminarObservacion.dibujar();
-        sobreControl = terminarObservacion.bajoCursor();
-      }
+      sobreControl = mostrarMemorizacion();
       break;
     case RECUPERACION:
       sobreControl = mostrarRecuperacion();
       break;
     case RESULTADO:
       dibujarResultado(porcentajeMemoria());
-      // El resultado pertenece al ID del relato, independientemente de los
-      // errores cometidos al elegir esta tarjeta en otros turnos.
+      // Cada borde indica el resultado del relato asociado a esa foto.
       for (Tarjeta tarjeta : tarjetas) {
         tarjeta.dibujarResultado(recuperada(tarjeta));
       }
@@ -499,8 +504,10 @@ class Juego {
 
   // Solo el control de la pantalla visible recibe la pulsación.
   void pulsarRaton() {
-    // Reservar el clic completo impide que se propague a la pantalla inferior.
-    sonidoPulsado = musica.bajoCursor() ? musica : efectos.bajoCursor() ? efectos : null;
+    // Un clic en el sonido no debe activar también la pantalla que hay debajo.
+    sonidoPulsado = null;
+    if (musica.bajoCursor()) sonidoPulsado = musica;
+    else if (efectos.bajoCursor()) sonidoPulsado = efectos;
     if (sonidoPulsado != null) {
       sonidoPulsado.pulsar();
       return;
@@ -523,7 +530,7 @@ class Juego {
     }
   }
 
-  // Las instrucciones y la memorización se reservan para el primer acceso.
+  // Solo se confirma la acción si el clic termina en el control donde empezó.
   void soltarRaton() {
     // El botón original comprueba si el ratón sigue dentro de su círculo.
     if (sonidoPulsado != null) {
@@ -536,10 +543,10 @@ class Juego {
     }
     if (estado == EstadoJuego.INICIO && comenzar.soltar()) {
       sonido.reproducir(Efecto.BOTON);
-      // La distribución ya está preparada desde INICIO.
       estado = EstadoJuego.CAMINO;
     } else if (estado == EstadoJuego.CAMINO && hitos[faseActual - 1].soltar()) {
       sonido.reproducir(Efecto.BOTON);
+      // Solo la primera fase pasa por las instrucciones y la memorización.
       estado = faseActual == 1 ? EstadoJuego.INSTRUCCIONES : EstadoJuego.RECUPERACION;
     } else if (estado == EstadoJuego.INSTRUCCIONES && comenzarMemorizacion.soltar()) {
       sonido.reproducir(Efecto.BOTON);
@@ -553,7 +560,7 @@ class Juego {
       else if (solicitarPista.soltar()) usarPista();
       else confirmarRespuesta();
     } else if (estado == EstadoJuego.RESULTADO) {
-      // Consumir ambas pulsaciones cancela también los arrastres entre botones.
+      // Revisa ambos botones para cancelar un arrastre de uno al otro.
       boolean repetir = volverAJugar.soltar();
       boolean cerrar = salir.soltar();
       if (repetir) {

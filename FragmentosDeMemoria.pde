@@ -1,8 +1,12 @@
+/*
+ * Archivo principal de Fragmentos de Memoria.
+ * Configura Processing y pasa a Juego el dibujo y los eventos del ratón.
+ */
+
 import processing.sound.*;
 
 Juego juego;
 Sonido sonido;
-
 
 void setup() {
   size(1280, 720);
@@ -34,7 +38,7 @@ void mousePressed() {
   if (mouseButton == LEFT) juego.pulsarRaton();
 }
 
-// Completa el clic incluso si el puntero ha salido del botón.
+// Al soltar fuera del control, el juego cancela la pulsación.
 void mouseReleased() {
   if (mouseButton == LEFT) juego.soltarRaton();
 }

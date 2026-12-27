@@ -1,22 +1,29 @@
-// El número pertenece a la posición del tablero, no al identificador del CSV.
+/*
+ * La clase Tarjeta asocia un número del tablero con un recuerdo.
+ * Dibuja las dos caras y simula el volteo, los rebotes y la vibración.
+ */
+
 class Tarjeta {
   // Márgenes de la imagen compartidos con el origen de las partículas.
   private final int MARGEN_FOTO = 7;
   private final int RESERVA_PIE = 48;
   private final int RESERVA_PIE_COMPACTO = 34;
 
+  // Durante el volteo solo cambia la escala horizontal del dibujo.
   private boolean visible = true;
   private final int DURACION_VOLTEO_MS = 800;
   private int inicioVolteo;
   private boolean girando;
   private boolean destinoVisible;
   private float escalaHorizontal = 1;
-  // Geometría compartida por el dibujo y la detección en recuperación.
+
+  // El dibujo y el clic usan la misma casilla en recuperación.
   private final float rx, ry;
   private final float anchoRec = 140, altoRec = 103;
-  // Unidades de la simulación: píxeles, segundos y una unidad de masa.
-  // El muelle de ida oscila. Al volver, una amortiguación mayor limita
-  // el sobrepaso cerca del borde derecho. El tamaño usa amortiguación crítica.
+
+  // El muelle trabaja con píxeles, segundos y una unidad de masa.
+  // La tarjeta oscila al ir al centro y frena más al volver a su casilla.
+  // La amortiguación crítica evita que el tamaño oscile.
   private final float MASA = 1;
   private final float K_MUELLE = 144;
   private final float C_IDA = 10.5, C_VUELTA = 16.5, C_TAMANO = 24;
@@ -33,11 +40,12 @@ class Tarjeta {
   private float amortiguacion;
   private int inicioMovimiento, pasosIntegrados;
 
+  // El número identifica la casilla. El ID del recuerdo identifica la respuesta.
   final int numero;
   final Recuerdo recuerdo;
   final float x, y, ancho, alto;
 
-  // La posición corresponde a la esquina superior izquierda.
+  // Las coordenadas de cada cuadrícula parten de la esquina superior izquierda.
   Tarjeta(int numero, Recuerdo recuerdo, float x, float y, float ancho, float alto) {
     this.numero = numero;
     rx = 450 + ((numero - 1) % 5) * 152;
@@ -70,7 +78,7 @@ class Tarjeta {
     iniciarVolteo(ida, ahora);
   }
 
-  // El error mantiene el objetivo en la casilla y solo aporta velocidad en X.
+  // Un impulso horizontal en px/s hace vibrar la tarjeta alrededor de su casilla.
   void iniciarVibracion(int ahora) {
     objetivo.set(origen);
     tamanoObjetivo.set(anchoRec, altoRec);
@@ -89,29 +97,30 @@ class Tarjeta {
     velocidadTamano.set(0, 0);
   }
 
-  // Ley de Hooke y rozamiento viscoso. Cada componente del vector
-  // se integra de forma independiente, tanto en posición como en tamaño.
+  // El mismo muelle controla el desplazamiento y el cambio de tamaño.
   private void integrar(PVector valor, PVector meta, PVector v, float k, float c) {
+    // Ley de Hooke. El muelle tira hacia la meta y la amortiguación frena el movimiento.
     PVector fuerzaElastica = PVector.sub(valor, meta).mult(-k);
     PVector fuerzaAmortiguacion = PVector.mult(v, -c);
     PVector fuerzaResultante = PVector.add(fuerzaElastica, fuerzaAmortiguacion);
+    // Segunda ley de Newton. Dividimos la fuerza resultante por la masa.
     PVector aceleracion = PVector.div(fuerzaResultante, MASA);
 
-    // Euler semiimplícito: la posición utiliza la velocidad recién calculada.
+    // Euler semiimplícito usa la nueva velocidad para actualizar la posición.
     v.add(PVector.mult(aceleracion, PASO));
     valor.add(PVector.mult(v, PASO));
   }
 
-  // Integra solo los pasos completos pendientes desde el fotograma anterior.
-  // El tiempo acumulado conserva la fracción de paso entre fotogramas.
+  // Calcula cuántos pasos de 1/120 s han pasado desde el inicio del movimiento.
+  // Solo ejecuta los que faltan, aunque se hayan dibujado pocos fotogramas.
   void actualizarMovimiento(int ahora) {
     if (!moviendo) return;
     int transcurrido = ahora - inicioMovimiento;
     int pasos = min(transcurrido, LIMITE_MS) * PASOS_POR_SEGUNDO / 1000;
     while (pasosIntegrados < pasos) {
       integrar(posicion, objetivo, velocidad, vibrando ? K_ERROR : K_MUELLE, amortiguacion);
-      // El producto escalar cambia de signo al cruzar el plano del destino.
-      // Se comprueba en cada paso físico para detectar incluso un cruce entre fotogramas.
+      // El producto escalar se vuelve positivo al sobrepasar el destino.
+      // El primer cruce dispara el sonido de rebote una sola vez.
       if (rebotePendiente && (posicion.x - objetivo.x) * (objetivo.x - origen.x)
           + (posicion.y - objetivo.y) * (objetivo.y - origen.y) > 0) {
         rebotePendiente = false;
@@ -146,7 +155,7 @@ class Tarjeta {
     girando = true;
   }
 
-  // El valor absoluto evita que la segunda cara aparezca reflejada.
+  // A mitad del giro cambia la cara. El valor absoluto del coseno evita reflejarla.
   void actualizarVolteo(int ahora) {
     if (!girando) return;
     float progreso = constrain((ahora - inicioVolteo) / float(DURACION_VOLTEO_MS), 0, 1);
@@ -225,7 +234,6 @@ class Tarjeta {
     boolean mostrarFoto = visible && recuperada && elegida;
     dibujarCara(izquierda, arriba, tamano.x, tamano.y, mostrarFoto);
 
-    rectMode(CORNER);
     if (recuperada || elegida) {
       noFill();
       stroke(recuperada ? ACIERTO : ERROR);
@@ -249,8 +257,7 @@ class Tarjeta {
     return min(anchoFoto / foto.width, altoFoto / foto.height);
   }
 
-  // Con la tarjeta ampliada, el pie y los márgenes dejan una ventana
-  // de 306 × 192. Solo se eligen puntos de la imagen, con margen para el núcleo.
+  // El margen de 4 px mantiene el centro de cada luz dentro de la foto.
   PVector puntoEnFotografia() {
     PImage foto = recuerdo.fotografia;
     float altoFoto = tamano.y - RESERVA_PIE;
@@ -261,8 +268,7 @@ class Tarjeta {
     return new PVector(posicion.x + random(-mitadX, mitadX), centroY + random(-mitadY, mitadY));
   }
 
-  // Vista estática: se conservan el número, la foto y la columna de la partida.
-  // El dibujo no cambia la cara ni la geometría de las otras pantallas.
+  // En el resultado se muestran todas las fotos sin cambiar el estado de las tarjetas.
   void dibujarResultado(boolean acierto) {
     float arriba = 294 + ((numero - 1) / 5) * 134;
     float altura = 122;
@@ -295,7 +301,7 @@ class Tarjeta {
     ellipseMode(CENTER);
     fill(DORADO);
     float diametro = compacta ? 21 : 33;
-    ellipse(x + 26, pie, diametro, diametro);
+    circle(x + 26, pie, diametro);
     textAlign(CENTER, CENTER);
     textFont(fuenteTitulo, compacta ? 15 : 22);
     fill(VERDE_OSCURO);
@@ -306,6 +312,5 @@ class Tarjeta {
     textFont(fuenteTitulo, compacta ? 16 : 21);
     fill(CREMA);
     text(str(recuerdo.anio), x + ancho - (compacta ? 37 : 48), pie);
-
   }
 }

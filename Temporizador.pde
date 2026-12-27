@@ -1,5 +1,10 @@
-// Cuenta atrás en milisegundos. La duración no depende de la tasa de fotogramas.
+/*
+ * La clase Temporizador controla las cuentas atrás en milisegundos.
+ * Permite pausar, reanudar, reiniciar y añadir tiempo.
+ */
+
 class Temporizador {
+  // El saldo es el tiempo disponible al empezar o reanudar la cuenta.
   private final int duracionInicial;
   private int saldo;
   private int inicio;
@@ -17,19 +22,18 @@ class Temporizador {
     enMarcha = true;
   }
 
-  // Congela el saldo hasta que se reanude la cuenta.
   void detener() {
     saldo = tiempoRestante();
     enMarcha = false;
   }
 
-  // Deja el reloj preparado, pero detenido.
   void reiniciar() {
     inicio = 0;
     saldo = duracionInicial;
     enMarcha = false;
   }
 
+  // El tiempo depende de millis(), aunque cambie la velocidad de dibujo.
   int tiempoRestante() {
     if (!enMarcha) return saldo;
     return max(0, saldo - (millis() - inicio));
@@ -39,7 +43,7 @@ class Temporizador {
     return tiempoRestante() == 0;
   }
 
-  // Conserva el estado de marcha o pausa al ampliar el tiempo.
+  // Descuenta primero el tiempo consumido y respeta una posible pausa.
   void agregarTiempo(int extraMs) {
     if (extraMs <= 0) return;
     boolean continuar = enMarcha;

@@ -1,19 +1,23 @@
-// Gestiona el retrato y conserva la última versión preparada para dibujar.
+/*
+ * La clase Personaje dibuja al protagonista y su marco.
+ * Mezcla dos niveles de difuminado para recuperar la nitidez poco a poco.
+ */
+
 class Personaje {
   private final PImage original;
+  // Durante el fundido, mezcla pasa de 0 a 1.
   private PImage retratoVisible;
   private PImage siguienteRetrato;
   private float mezcla;
   private final int DIFUMINADO_MAXIMO = 38;
   private boolean difuminadoInicial;
 
-  // Al inicio todavía no se ha recuperado ningún recuerdo.
   Personaje(PImage retrato) {
     original = retrato;
     reiniciarRetrato();
   }
 
-  // Genera cada nivel a partir de la imagen intacta, nunca de otra copia filtrada.
+  // Aplica BLUR a una copia del original para que los filtros no se acumulen.
   private PImage retratoConFiltro(int nivel) {
     if (nivel == 0) return original;
     PImage copia = original.get();
@@ -31,7 +35,7 @@ class Personaje {
     difuminadoInicial = true;
   }
 
-  // Solo al confirmar el acierto se prepara el destino, sin cambiar la vista.
+  // Prepara el nuevo retrato al acertar. Se mostrará cuando lleguen las luces.
   void prepararTransicion(int porcentaje) {
     int nivel = round(map(porcentaje, 0, 100, DIFUMINADO_MAXIMO, 0));
     siguienteRetrato = retratoConFiltro(nivel);
@@ -50,7 +54,7 @@ class Personaje {
     }
   }
 
-  // La luz se desvanece en ambos extremos y queda detrás del marco.
+  // La intensidad del halo es máxima a mitad del fundido y nula en los extremos.
   private void dibujarHalo(float ancho, float alto) {
     float intensidad = 4 * mezcla * (1 - mezcla);
     if (intensidad <= 0) return;
@@ -59,7 +63,7 @@ class Personaje {
     for (int i = 1; i <= 10; i++) {
       float interior = 1 - i / 11.0;
       stroke(lerpColor(DORADO, CREMA, interior), 125 * intensidad * interior * interior);
-      rect(0, 0, ancho + 42 + 4*i, alto + 42 + 4*i, 3 + 2*i);
+      rect(0, 0, ancho + 42 + 4 * i, alto + 42 + 4 * i, 3 + 2 * i);
     }
   }
 
@@ -81,14 +85,13 @@ class Personaje {
     if (siguienteRetrato != null && mezcla > 0) {
       tint(255, 255 * mezcla);
       image(siguienteRetrato, 0, 0, ancho, alto);
-      noTint();
     }
 
     popStyle();
     popMatrix();
   }
 
-  // Simula una fotografía antigua con sombra, cartón y un filete dorado.
+  // La sombra, el cartón y el borde dorado dan aspecto de foto antigua.
   private void dibujarMarco(float ancho, float alto) {
     noStroke();
     fill(0, 80);

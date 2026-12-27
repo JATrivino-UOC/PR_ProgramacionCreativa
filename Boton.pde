@@ -1,9 +1,14 @@
-// Botón reutilizable. Las coordenadas indican el centro del control.
+/*
+ * La clase Boton dibuja los botones de texto y los controles de sonido.
+ * Comprueba dónde empieza y termina cada clic.
+ */
+
 class Boton {
+  // Posición del centro y dimensiones en píxeles.
   private final float x, y, ancho, alto, radio;
   private String texto;
   private boolean habilitado;
-  private boolean pulsado = false;
+  private boolean pulsado;
 
   Boton(float x, float y, float ancho, float alto, String texto, boolean habilitado) {
     this.x = x;
@@ -15,7 +20,6 @@ class Boton {
     radio = min(ancho, alto) / 2;
   }
 
-  // Cambia el rótulo sin alterar la posición ni la zona de clic.
   void establecerTexto(String nuevoTexto) {
     texto = nuevoTexto;
   }
@@ -33,12 +37,11 @@ class Boton {
     return habilitado && dx * dx + dy * dy <= radio * radio;
   }
 
-  // Solo se inicia el clic dentro del control habilitado.
   void pulsar() {
     pulsado = bajoCursor();
   }
 
-  // Consumir la pulsación impide que una segunda liberación repita la acción.
+  // Al soltar se borra la pulsación para que el clic solo cuente una vez.
   boolean soltar() {
     boolean activar = pulsado && bajoCursor();
     pulsado = false;
@@ -84,7 +87,7 @@ class Boton {
     popStyle();
   }
 
-  // Variante circular de 42 píxeles con confirmación exclusivamente visual.
+  // Los controles circulares indican el estado del sonido sin emitir un clic.
   void dibujarSonido(boolean esMusica, boolean activo) {
     boolean encima = bajoCursor();
     boolean presionado = pulsado && encima;
@@ -115,8 +118,8 @@ class Boton {
       quad(-6, -4, 1, -10, 1, 10, -6, 4);
       noFill();
       stroke(CREMA);
-      arc(0, 0, 13, 13, -PI/4, PI/4);
-      arc(0, 0, 22, 22, -PI/4, PI/4);
+      arc(0, 0, 13, 13, -QUARTER_PI, QUARTER_PI);
+      arc(0, 0, 22, 22, -QUARTER_PI, QUARTER_PI);
     }
     // El margen oscuro separa la diagonal de los trazos del icono.
     if (!activo) {

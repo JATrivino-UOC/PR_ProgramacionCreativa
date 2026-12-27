@@ -1,51 +1,48 @@
-// Cada pantalla conserva su título y comparte el fondo con su marco.
+/*
+ * Funciones de dibujo de las seis pantallas del juego.
+ * Colocan los textos, los paneles y los indicadores de tiempo y memoria.
+ */
+
+// El marco transparente se superpone al fondo de cada pantalla.
 void dibujarFondoConMarco(PImage fondo) {
   imageMode(CORNER);
   image(fondo, 0, 0, width, height);
   image(marcoPantalla, 0, 0, width, height);
 }
 
-// Representación de la pantalla de inicio
 void dibujarInicio() {
   background(VERDE_OSCURO);
   dibujarFondoConMarco(fondoVerde);
 
-  // Título y texto introductorio
   dibujarTituloInicio();
 
   // Fotografía inclinada en la mitad derecha del collage.
   personaje.dibujarRetrato(925, 350, 360, 4);
 }
 
-
-// Representación del título y texto introductorio
+// El título ocupa la mitad izquierda para dejar sitio al retrato.
 void dibujarTituloInicio() {
   pushStyle();
 
   textAlign(CENTER, CENTER);
 
-  // Título del videojuego
-  textFont(fuenteTitulo);
-  textSize(60);
+  textFont(fuenteTitulo, 60);
   fill(DORADO);
 
   text("Fragmentos", 390, 185);
   text("de Memoria", 390, 260);
 
-  // Separador ornamental
+  // Dos líneas y un rombo separan el título de la frase.
   stroke(DORADO);
   strokeWeight(1.5);
 
   line(150, 320, 375, 320);
   line(405, 320, 630, 320);
 
-  // Rombo central del separador
   noStroke();
   quad(390, 313, 397, 320, 390, 327, 383, 320);
 
-  // Frase introductoria
-  textFont(fuenteCursiva);
-  textSize(30);
+  textFont(fuenteCursiva, 30);
   fill(CREMA);
 
   text("Nuestros recuerdos nos hacen", 390, 365);
@@ -100,7 +97,7 @@ void dibujarPergamino() {
   fill(CREMA, 85);
   rect(120, 128, 1040, 442, 4);
 
-  // Filete interior y separador con el rombo de la pantalla de inicio.
+  // El borde interior y el rombo enmarcan la introducción.
   noFill();
   stroke(MARRON, 160);
   strokeWeight(1);
@@ -113,7 +110,7 @@ void dibujarPergamino() {
   popStyle();
 }
 
-// Desfase vertical de la tinta de los dígitos 1 a 7 en Cormorant Garamond Bold a 23 px.
+// Píxeles que sube cada cifra para centrarla en su círculo con Cormorant Bold a 23 px.
 final int[] ajusteCifras = {5, 5, 8, 7, 7, 2, 7};
 
 // La segunda línea, si existe, mantiene la sangría de la primera.
@@ -123,7 +120,7 @@ void dibujarRegla(int numero, float y, String regla) {
   stroke(DORADO);
   strokeWeight(1.5);
   fill(MARRON);
-  ellipse(165, y, 31, 31);
+  circle(165, y, 31);
   textAlign(CENTER, CENTER);
   textFont(fuenteNegrita, 23);
   fill(CREMA);
@@ -159,7 +156,7 @@ void dibujarInstrucciones() {
   dibujarRegla(7, 548, "El recorrido consta de cinco fases con dos recuerdos en cada una.");
 }
 
-// La cuadrícula se mantiene en ambas pantallas.
+// Si falla la carga, muestra el aviso en lugar de la cuadrícula.
 void dibujarMemorizacion(Tarjeta[] tarjetas) {
   dibujarFondoConTitulo("Fragmentos del pasado", 83);
   pushStyle();
@@ -177,7 +174,7 @@ void dibujarMemorizacion(Tarjeta[] tarjetas) {
   popStyle();
 }
 
-// Los dos relojes comparten el aviso sin cambiar el rojo de las tarjetas.
+// En los últimos diez segundos los dos relojes pasan de dorado a naranja y rojo.
 color colorDelTiempo(int restante) {
   if (restante >= 10000) return DORADO;
   if (restante >= 5000) return lerpColor(DORADO, #E77B48, (10000 - restante) / 5000.0);
@@ -222,7 +219,6 @@ void dibujarRecuperacion(String indicador, String relato, String pista, boolean 
   popStyle();
 }
 
-// El mismo degradado de la memorización avisa durante los últimos diez segundos.
 void dibujarTiempoRecuperacion(int restante, int total) {
   pushStyle();
   color tono = colorDelTiempo(restante);
@@ -311,15 +307,15 @@ void dibujarRelato(String relato, String pista) {
     textFont(fuenteNegrita, 22);
     text("Pista adicional", 824, 285);
     textFont(fuenteTexto, 22);
-    if (textWidth(pista) > 684) textSize(22 * 684 / textWidth(pista));
+    float anchoPista = textWidth(pista);
+    if (anchoPista > 684) textSize(22 * 684 / anchoPista);
     fill(VERDE_OSCURO);
     text(pista, 824, 310);
   }
   popStyle();
 }
 
-// La reflexión depende exclusivamente del porcentaje final de la partida.
-// Los saltos separan las dos líneas de cada mensaje dentro del pergamino.
+// Cada intervalo de memoria tiene un mensaje final de dos líneas.
 String reflexionFinal(int porcentaje) {
   if (porcentaje == 0) {
     return "Todavía no consigo recordar mi pasado,\npero este puede ser el comienzo de un nuevo camino.";
