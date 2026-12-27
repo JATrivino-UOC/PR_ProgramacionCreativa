@@ -59,7 +59,8 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 ## Bloque 9. Sonido
 - [x] Paso 1. Selección y preparación de los nueve MP3 completadas por el estudiante.
 - [x] Paso 2. Música ambiental verificada por el estudiante.
-- [ ] Paso 3. Efectos integrados y probados técnicamente. Pendiente de escucha del estudiante.
+- [x] Paso 3. Efectos y ajuste del botón al 5 % verificados por el estudiante.
+- [ ] Paso 4. Controles independientes implementados. Pendiente de validación del estudiante en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
@@ -238,4 +239,10 @@ Se comprobó el bucle natural sin saltos manuales. A los 119 s la pista seguía 
 - El volteo supera los 800 ms del giro, el error supera los 1500 ms del aviso y la recuperación supera ampliamente los 700 ms del fundido. Rebote, acierto y partículas también pueden solaparse con eventos posteriores del mismo turno. Se detienen las colas al concluir el giro colectivo, resolver el turno o reiniciar antes de sonar el botón. Salir no espera al audio.
 - Compilación correcta con processing-java. En tres partidas con reloj y ratón simulados (10, 0 y 5 aciertos) se midieron 29 confirmaciones, 33 volteos, 15 aciertos con un rebote, una emisión y una recuperación cada uno, 10 errores y 5 vencimientos. Se probaron pista, plazo ampliado, cierres manual y automático de la memorización, cancelaciones, pulsaciones repetidas y dos reinicios. La música conservó instancia, avance y amplitud. Salir y el evento de cierre de ventana liberaron las pistas con audio activo.
 - Pendiente de escucha en Processing para comprobar mezcla, sincronización perceptiva y posibles cortes. Las mediciones internas no evalúan la salida acústica.
-- Tras la escucha del estudiante, se redujo con asistencia de IA (Codex) la amplitud compartida de botones e hitos en Sonido.pde del 40 % al 5 %. Se conservan el MP3, la sincronización y los demás volúmenes. Pendiente de escucha al 5 %.
+- Tras la escucha del estudiante, se redujo con asistencia de IA (Codex) la amplitud compartida de botones e hitos en Sonido.pde del 40 % al 5 %. El estudiante verificó la integración y el ajuste.
+
+### Bloque 9, paso 4 · 27 de diciembre de 2026
+- Con asistencia de IA (Codex) se modificaron Sonido.pde, Boton.pde y Juego.pde. Sonido conserva dos preferencias de sesión, activas al abrir el juego. La música alterna entre amplitudes 0 y 0,15 sin detener el bucle. Al desactivar los efectos se detienen las pistas activas y se descartan eventos nuevos hasta su reactivación.
+- Boton dibuja una nota en (1138, 76) y un altavoz en (1190, 76), con diámetro de 42 px y una diagonal al silenciar. Juego superpone los controles en las seis pantallas y reserva la pulsación hasta soltar, sin sonido de confirmación. Las preferencias sobreviven a «Volver a jugar» y no se escriben en disco.
+- Compilación correcta con processing-java. Cuatro partidas con reloj y ratón simulados llegaron a RESULTADO con ambos canales activos (10 aciertos), solo efectos (0), solo música (10) y ambos silenciados (5). Se comprobaron cancelaciones, cambios durante memorización y animaciones, pista, vencimientos, reinicios, continuidad de la pista, amplitudes, botón al 5 %, corte de efectos sin reanudación y cierre por ambas vías.
+- Se revisaron capturas de los controles activos y silenciados en los seis estados. Pendiente de comprobación visual, funcional y auditiva del estudiante. Las pruebas internas no verifican la salida acústica.

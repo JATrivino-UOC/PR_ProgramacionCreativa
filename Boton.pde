@@ -83,4 +83,51 @@ class Boton {
     text(texto, x, centroY);
     popStyle();
   }
+
+  // Variante circular de 42 píxeles con confirmación exclusivamente visual.
+  void dibujarSonido(boolean esMusica, boolean activo) {
+    boolean encima = bajoCursor();
+    boolean presionado = pulsado && encima;
+    color fondo = encima ? lerpColor(MARRON, DORADO, 0.25) : MARRON;
+    if (presionado) fondo = lerpColor(MARRON, VERDE_OSCURO, 0.5);
+    pushStyle();
+    pushMatrix();
+    translate(x, y + (presionado ? 2 : 0));
+    ellipseMode(CENTER);
+    fill(fondo);
+    stroke(encima ? PERGAMINO : DORADO);
+    strokeWeight(2);
+    circle(0, 0, ancho);
+
+    // Nota musical doble o altavoz con dos ondas.
+    noStroke();
+    fill(CREMA);
+    if (esMusica) {
+      ellipse(-8, 8, 8, 6);
+      ellipse(5, 5, 8, 6);
+      quad(-6, -8, 9, -11, 9, -6, -6, -3);
+      stroke(CREMA);
+      line(-5, -6, -5, 8);
+      line(8, -8, 8, 5);
+    } else {
+      rectMode(CENTER);
+      rect(-8, 0, 7, 9);
+      quad(-6, -4, 1, -10, 1, 10, -6, 4);
+      noFill();
+      stroke(CREMA);
+      arc(0, 0, 13, 13, -PI/4, PI/4);
+      arc(0, 0, 22, 22, -PI/4, PI/4);
+    }
+    // El margen oscuro separa la diagonal de los trazos del icono.
+    if (!activo) {
+      stroke(fondo);
+      strokeWeight(6);
+      line(-11, 11, 11, -11);
+      stroke(CREMA);
+      strokeWeight(2.5);
+      line(-11, 11, 11, -11);
+    }
+    popMatrix();
+    popStyle();
+  }
 }

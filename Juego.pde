@@ -17,6 +17,10 @@ enum EstadoTurno {
 class Juego {
   private EstadoJuego estado = EstadoJuego.INICIO;
   private Boton comenzar = new Boton(390, 495, 270, 64, "Comenzar", true);
+  // Con ancho y alto iguales, la zona redondeada de Boton es circular.
+  private final Boton musica = new Boton(1138, 76, 42, 42, "", true);
+  private final Boton efectos = new Boton(1190, 76, 42, 42, "", true);
+  private Boton sonidoPulsado;
 
   // Estos controles solo reciben eventos en RESULTADO.
   private final Boton volverAJugar = new Boton(694, 631, 260, 54, "Volver a jugar", true);
@@ -475,11 +479,20 @@ class Juego {
       sobreControl = volverAJugar.bajoCursor() || salir.bajoCursor();
       break;
     }
-    cursor(sobreControl ? HAND : ARROW);
+    // Se dibujan al final en las seis pantallas, incluso durante las animaciones.
+    musica.dibujarSonido(true, sonido.musicaActivada());
+    efectos.dibujarSonido(false, sonido.efectosActivados());
+    cursor(sobreControl || musica.bajoCursor() || efectos.bajoCursor() ? HAND : ARROW);
   }
 
   // Solo el control de la pantalla visible recibe la pulsación.
   void pulsarRaton() {
+    // Reservar el clic completo impide que se propague a la pantalla inferior.
+    sonidoPulsado = musica.bajoCursor() ? musica : efectos.bajoCursor() ? efectos : null;
+    if (sonidoPulsado != null) {
+      sonidoPulsado.pulsar();
+      return;
+    }
     if (estado == EstadoJuego.INICIO) {
       comenzar.pulsar();
     } else if (estado == EstadoJuego.CAMINO) {
@@ -500,6 +513,15 @@ class Juego {
 
   // Las instrucciones y la memorización se reservan para el primer acceso.
   void soltarRaton() {
+    // El botón original comprueba si el ratón sigue dentro de su círculo.
+    if (sonidoPulsado != null) {
+      if (sonidoPulsado.soltar()) {
+        if (sonidoPulsado == musica) sonido.activarMusica(!sonido.musicaActivada());
+        else sonido.activarEfectos(!sonido.efectosActivados());
+      }
+      sonidoPulsado = null;
+      return;
+    }
     if (estado == EstadoJuego.INICIO && comenzar.soltar()) {
       sonido.reproducir(Efecto.BOTON);
       // La distribución ya está preparada desde INICIO.

@@ -24,6 +24,30 @@ class Sonido {
   // Amplitud inicial del 15 % para dejar espacio a los futuros efectos.
   final float VOLUMEN_MUSICA = 0.15f;
   SoundFile musica;
+  // Preferencias de la sesión independientes del progreso de la partida.
+  private boolean musicaActiva = true;
+  private boolean efectosActivos = true;
+
+  // La pista sigue avanzando en silencio sin perder la posición del bucle.
+  void activarMusica(boolean activa) {
+    musicaActiva = activa;
+    establecerVolumen(VOLUMEN_MUSICA);
+  }
+
+  // La preferencia es independiente del estado de reproducción del archivo.
+  boolean musicaActivada() {
+    return musicaActiva;
+  }
+
+  // Al reactivar los efectos solo sonarán eventos nuevos.
+  void activarEfectos(boolean activos) {
+    efectosActivos = activos;
+    if (!activos) detenerEfectos();
+  }
+
+  boolean efectosActivados() {
+    return efectosActivos;
+  }
   final HashMap<Efecto, SoundFile> efectos = new HashMap<Efecto, SoundFile>();
 
   // Precarga independiente para que un archivo defectuoso no afecte a los demás.
@@ -46,6 +70,7 @@ class Sonido {
 
   // Una confirmación rápida sustituye al mismo efecto sin cortar otros sonidos.
   void reproducir(Efecto efecto) {
+    if (!efectosActivos) return;
     SoundFile pista = efectos.get(efecto);
     if (pista == null) return;
     try {
@@ -106,7 +131,7 @@ class Sonido {
 
   // Limita la amplitud al intervalo admitido por el juego.
   void establecerVolumen(float volumen) {
-    if (musica != null) musica.amp(constrain(volumen, 0, 1));
+    if (musica != null) musica.amp(musicaActiva ? constrain(volumen, 0, 1) : 0);
   }
 
   // Consulta el estado real de la pista sin duplicarlo en una variable.
