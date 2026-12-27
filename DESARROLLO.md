@@ -53,8 +53,8 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Paso 4 verificado por el estudiante. Bloque 7 completado.
 
 ## Bloque 8. Resultado final
-- [ ] Paso 1 implementado y comprobado en memoria. Pendiente de validación visual y funcional del estudiante.
-- [ ] Paso 2 pendiente. Acciones de «Volver a jugar» y «Salir».
+- [x] Paso 1. Composición de RESULTADO verificada por el estudiante.
+- [ ] Paso 2 implementado y probado. Pendiente de validación del estudiante en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
@@ -199,4 +199,11 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Con asistencia de IA (Codex) se modificaron Juego.pde, Pantallas.pde y Tarjeta.pde. RESULTADO reutiliza el retrato final y porcentajeMemoria(). reflexionFinal() selecciona uno de los cinco textos. Las diez tarjetas estáticas conservan su fotografía, número y año. Cada contorno y símbolo corresponde al resultado por ID del recuerdo.
 - Título y subtítulo centrados en y = 82 y 127. Pergamino de 748 × 120 en (450, 158). Tarjetas de 140 × 122 en x = 450, 602, 754, 906 y 1058 e y = 294 y 428. Leyenda en y = 578 y botones solo visuales en y = 631.
 - Compilación correcta con processing-java --build. Partidas simuladas de 0, 5 y 10 aciertos llegaron a RESULTADO tras el último aviso o animación. Se contrastaron fotografías, años, números, registros por ID, contornos, barra, retrato y porcentaje. Se verificaron los cinco textos para los once porcentajes, los relojes detenidos y la ausencia de animaciones pendientes. Clics en tarjetas y botones sin acción. Revisada la captura del 50 %.
-- Pendiente de comprobar la composición en la ventana real antes de implementar las acciones de los botones.
+- El estudiante verificó la composición en Processing.
+
+### Bloque 8, paso 2 · 27 de diciembre de 2026
+- Con asistencia de IA (Codex) se modificaron Juego.pde y Temporizador.pde. Los botones de RESULTADO comparten la detección de pulsación y liberación de Boton. Salir detiene ambos relojes y llama a exit() de Processing.
+- reiniciarPartida() sustituye a reiniciarProgreso(). Se llama al construir Juego después de cargar los recursos y al confirmar «Volver a jugar». Prepara dos mezclas independientes de los recuerdos en memoria, crea tarjetas nuevas y restablece resultados, progreso, retrato, pista, relojes, hitos y efectos antes de mostrar INICIO. «Comenzar» abre CAMINO sin volver a mezclar.
+- Compilación correcta con processing-java --build. En una instancia con ratón y reloj simulados se completaron tres partidas consecutivas del 100 %, 0 % y 50 % con la pista disponible en cada una. Se comprobaron los dos reinicios, errores y vencimientos, las diez asociaciones y preguntas sin duplicados, recursos originales, indicadores, animaciones, cancelaciones y clics rápidos.
+- Otra prueba temporal abrió una ventana de Processing en RESULTADO y simuló la pulsación y liberación sobre «Salir». Processing confirmó el cierre y el proceso terminó con código 0. No se incorporaron controles de prueba al proyecto.
+- Pendiente de validación manual antes del bloque 9.

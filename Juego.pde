@@ -18,7 +18,7 @@ class Juego {
   private EstadoJuego estado = EstadoJuego.INICIO;
   private Boton comenzar = new Boton(390, 495, 270, 64, "Comenzar", true);
 
-  // Solo se dibujan en RESULTADO. Las acciones se incorporarán en el paso 2.
+  // Estos controles solo reciben eventos en RESULTADO.
   private final Boton volverAJugar = new Boton(694, 631, 260, 54, "Volver a jugar", true);
   private final Boton salir = new Boton(966, 631, 220, 54, "Salir", true);
 
@@ -74,7 +74,7 @@ class Juego {
   Juego() {
     recuerdos = cargarRecuerdos(TOTAL_FASES * RECUERDOS_POR_FASE);
 
-    actualizarHitos();
+    reiniciarPartida();
   }
 
   // Fisher-Yates sobre una copia para mantener intactos el CSV y sus identificadores.
@@ -111,11 +111,13 @@ class Juego {
     return constrain(aciertos * 10, 0, 100);
   }
 
-  // Restablece el recorrido sin decidir desde qué pantalla se inicia la partida.
-  void reiniciarProgreso() {
-    // Dos repartos independientes, una sola vez al comenzar cada partida.
+  // Punto común de la primera partida y de «Volver a jugar». Se reutilizan las fotos cargadas.
+  private void reiniciarPartida() {
+    // Dos mezclas independientes. Las tarjetas nuevas nacen en reposo,
+    // sin volteos ni vibración, y conservan los recuerdos originales del CSV.
     tarjetas = crearTarjetas(mezclarRecuerdos());
     ordenRecuerdos = mezclarRecuerdos();
+    // Memoria, transición del retrato y avisos del turno anterior.
     resultados.clear();
     for (Recuerdo recuerdo : recuerdos) {
       resultados.put(recuerdo.id, ResultadoRecuerdo.PENDIENTE);
@@ -127,6 +129,7 @@ class Juego {
     turno = EstadoTurno.POR_PRESENTAR;
     particulas.clear();
     inicioRespuesta = 0;
+    // Ningún reloj corre hasta que se presenta su pantalla.
     solicitarPista.establecerTexto("Solicitar pista");
     pistaUsada = false;
     pistaVisible = false;
@@ -142,6 +145,7 @@ class Juego {
     fasesCompletadas = 0;
     recuerdosResueltosEnFase = 0;
     actualizarHitos();
+    estado = EstadoJuego.INICIO;
   }
 
   // Al terminar el recorrido los cinco hitos quedan completados.
@@ -455,6 +459,7 @@ class Juego {
       }
       volverAJugar.dibujar();
       salir.dibujar();
+      sobreControl = volverAJugar.bajoCursor() || salir.bajoCursor();
       break;
     }
     cursor(sobreControl ? HAND : ARROW);
@@ -474,13 +479,16 @@ class Juego {
       if (turno != EstadoTurno.EN_CURSO || relojRecuperacion.haFinalizado()) return;
       solicitarPista.pulsar();
       pulsada = tarjetaBajoCursor();
+    } else if (estado == EstadoJuego.RESULTADO) {
+      volverAJugar.pulsar();
+      salir.pulsar();
     }
   }
 
   // Las instrucciones y la memorización se reservan para el primer acceso.
   void soltarRaton() {
     if (estado == EstadoJuego.INICIO && comenzar.soltar()) {
-      reiniciarProgreso();
+      // La distribución ya está preparada desde INICIO.
       estado = EstadoJuego.CAMINO;
     } else if (estado == EstadoJuego.CAMINO && hitos[faseActual - 1].soltar()) {
       estado = faseActual == 1 ? EstadoJuego.INSTRUCCIONES : EstadoJuego.RECUPERACION;
@@ -493,6 +501,20 @@ class Juego {
       if (relojRecuperacion.haFinalizado()) agotarTiempo();
       else if (solicitarPista.soltar()) usarPista();
       else confirmarRespuesta();
+    } else if (estado == EstadoJuego.RESULTADO) {
+      // Consumir ambas pulsaciones cancela también los arrastres entre botones.
+      boolean repetir = volverAJugar.soltar();
+      boolean cerrar = salir.soltar();
+      if (repetir) {
+        reiniciarPartida();
+      } else if (cerrar) {
+        // Evita otra acción mientras Processing termina el fotograma y cierra.
+        volverAJugar.establecerHabilitado(false);
+        salir.establecerHabilitado(false);
+        relojMemoria.detener();
+        relojRecuperacion.detener();
+        exit();
+      }
     }
   }
 }

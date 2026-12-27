@@ -25,6 +25,7 @@ class Temporizador {
 
   // Deja el reloj preparado, pero detenido.
   void reiniciar() {
+    inicio = 0;
     saldo = duracionInicial;
     enMarcha = false;
   }
