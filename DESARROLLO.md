@@ -66,7 +66,8 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Revisión visual de las seis pantallas realizada por el estudiante. Versión previa respaldada en GitHub con la etiqueta `v1.0-pre-revision-final`.
 - [x] Paso 2. Revisión y ajustes visuales verificados por el estudiante.
 - [x] Paso 3. Indicadores por fase y revelación del nombre verificados por el estudiante.
-- [ ] Paso 4. Pruebas funcionales realizadas. Informe pendiente de revisión y comprobaciones manuales.
+- [x] Paso 4. Validado por el estudiante. Juego fluido, animaciones y sonidos correctos. Se observó espera al pulsar Play.
+- [x] Paso 5.1. Cambios descartados por decisión del estudiante. Restauración pendiente de validación en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
@@ -286,4 +287,10 @@ Revisión con asistencia de IA (Codex). Compilación correcta con processing-jav
 - **Técnica, coste de dibujo.** En Juego.dibujar() y las funciones de Pantallas.pde, recorrer las pantallas y medir draw(). Frente al objetivo de 60 FPS (16,7 ms por cuadro), las medias fueron 86–100 ms en este entorno. Posibles factores son el renderizador y el escalado reiterado del fondo de 4752 × 3168 y otras imágenes. Confirmar con perfilado local antes de valorar copias al tamaño de uso. No se cambió la apariencia.
 - **Técnica preventiva, datos externos.** Recuerdo.pde, cargarRecuerdos(), comprueba cantidad y campos pero no unicidad de ID. Con dos filas del mismo ID, Juego.resultados compartiría una clave y la segunda respuesta podría quedar sin selección válida. Deducción estática, no reproducida con el CSV válido. Valorar validar la unicidad al importar si se sustituyen los datos.
 
-Pendiente del estudiante en Processing: comprobar fluidez y pausa del primer acierto, legibilidad de símbolos y barras en movimiento, clics reales al límite, mezcla audible, continuidad del bucle y cierre. No se inicia el paso 5.
+El estudiante validó las pruebas del paso 4 en Processing sin ralentizaciones perceptibles durante la partida.
+
+### Bloque 10, paso 5.1 · Cambios descartados
+
+Con asistencia de IA (Codex) se estudiaron e implementaron optimizaciones de arranque y dibujo, una caché de difuminado y una comprobación adicional de identificadores duplicados. Por decisión del estudiante se revirtieron todos los cambios del paso 5.1, incluida la validación adicional, y se eliminaron las dos imágenes derivadas. La versión actual recupera el código del paso 4 (45cff92) y genera el difuminado mediante BLUR de Processing a partir del retrato original.
+
+La espera al arrancar no justificaba añadir recursos ni complejidad. El estudiante no percibió problemas de rendimiento durante las partidas. Por el carácter académico del proyecto se priorizan la sencillez, la legibilidad, la organización y la comprensión del código.
