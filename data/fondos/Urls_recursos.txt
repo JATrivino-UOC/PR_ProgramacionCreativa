@@ -20,3 +20,16 @@ CormorantGaramond-Bold.ttf
 09_volcan_la_palma.jpg --> https://commons.wikimedia.org/wiki/File:LUN_8419.jpg
 10_ucrania.jpg --> https://commons.wikimedia.org/wiki/File:Volodymyr_Zelenskyy_took_part_in_hoisting_the_State_Flag_of_Ukraine_in_liberated_Kherson._(52502054830).jpg
 
+--> Musica fondo_verde
+Faded Memories --> https://pixabay.com/music/modern-classical-faded-memories-relaxing-piano-312510/
+
+
+--> Sonidos
+boton.mp3 --> https://pixabay.com/sound-effects/film-special-effects-click-button-140881/
+volteo.mp3 --> https://pixabay.com/sound-effects/film-special-effects-turn-a-page-336933/
+rebote.mp3 --> https://pixabay.com/sound-effects/film-special-effects-knock-wood-soft-107264
+acierto.mp3 --> https://pixabay.com/sound-effects/technology-soft-bell-ding-485895/
+error.mp3 --> https://pixabay.com/sound-effects/film-special-effects-error-notification-129258/
+particulas.mp3 --> https://pixabay.com/sound-effects/film-special-effects-sound-effect-twinklesparkle-115095
+recuperacion.mp3 --> https://pixabay.com/sound-effects/film-special-effects-shine-1-268902/
+tiempo_agotado.mp3 --> https://pixabay.com/sound-effects/film-special-effects-soft-notification-124468/
