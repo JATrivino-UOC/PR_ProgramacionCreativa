@@ -58,12 +58,12 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 
 ## Bloque 9. Sonido
 - [x] Paso 1. Selección y preparación de los nueve MP3 completadas por el estudiante.
-- [ ] Paso 2. Música ambiental implementada. Pendiente de escucha y validación del estudiante en Processing.
+- [x] Paso 2. Música ambiental verificada por el estudiante.
+- [ ] Paso 3. Efectos integrados y probados técnicamente. Pendiente de escucha del estudiante.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
 - Documentación de la autoría, procedencia y licencias de las fotografías.
-- Integración de los efectos sonoros.
 - Pruebas de flujo completo, tiempos agotados, ayuda, errores, aciertos, reinicio y límites de interacción.
 - Revisión de clases, funciones, comentarios, fuentes, licencias y documentación de asistencia de IA.
 
@@ -218,4 +218,23 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - setup() carga un único SoundFile sin caché, inicia loop() y aplica inmediatamente amp(0.15) porque el arranque restablece la amplitud. La pista queda fuera de draw() y de reiniciarPartida(). Si falta el archivo o falla el audio se informa por consola. dispose() detiene la música y libera la referencia antes de completar el cierre de Processing.
 Se comprobó el bucle natural sin saltos manuales. A los 119 s la pista seguía activa en el segundo 4 de la siguiente repetición. Se comprobó la liberación al pulsar Salir y al enviar el evento de cierre de ventana.
 - En tres partidas simuladas consecutivas con 10, 0 y 5 aciertos se comprobó que la pista seguía activa, con la misma instancia y sin retrocesos de posición durante las fases, animaciones, resultados y dos reinicios. La amplitud medida al principio y al final fue 0,15.
-- Pendiente de escucha manual para valorar el volumen, la unión entre repeticiones y la ausencia de cortes o superposiciones durante la partida.
+- El estudiante confirmó la música ambiental antes del paso 3.
+
+### Bloque 9, paso 3 · 27 de diciembre de 2026
+- Con asistencia de IA (Codex) se modificaron Sonido.pde, FragmentosDeMemoria.pde, Juego.pde y Tarjeta.pde. Se conservan los nueve MP3. setup() carga cada pista una vez. Sound 2.4.0 dejó la amplitud en 1 con play(1, volumen), por lo que se aplica amp() inmediatamente después de play().
+
+| Archivo | Duración en segundos | Amplitud medida | Inicio |
+|---|---:|---:|---|
+| musica_ambiental.mp3 | 115,032 | 0,15 | Inicio del juego, en bucle |
+| boton.mp3 | 0,496 | 0,40 | Confirmación de botón o hito activo |
+| volteo.mp3 | 1,032 | 0,65 | Giro colectivo, ida y regreso |
+| rebote.mp3 | 2,520 | 0,45 | Primer cruce físico del destino en la ida |
+| acierto.mp3 | 2,064 | 0,80 | Registro del acierto |
+| error.mp3 | 2,247 | 0,65 | Inicio de la vibración |
+| particulas.mp3 | 2,038 | 0,60 | Inicio de la emisión |
+| recuperacion.mp3 | 4,128 | 0,75 | Inicio del fundido del retrato y avance de memoria |
+| tiempo_agotado.mp3 | 0,993 | 0,65 | Aviso narrativo al vencer el plazo de respuesta |
+
+- El volteo supera los 800 ms del giro, el error supera los 1500 ms del aviso y la recuperación supera ampliamente los 700 ms del fundido. Rebote, acierto y partículas también pueden solaparse con eventos posteriores del mismo turno. Se detienen las colas al concluir el giro colectivo, resolver el turno o reiniciar antes de sonar el botón. Salir no espera al audio.
+- Compilación correcta con processing-java. En tres partidas con reloj y ratón simulados (10, 0 y 5 aciertos) se midieron 29 confirmaciones, 33 volteos, 15 aciertos con un rebote, una emisión y una recuperación cada uno, 10 errores y 5 vencimientos. Se probaron pista, plazo ampliado, cierres manual y automático de la memorización, cancelaciones, pulsaciones repetidas y dos reinicios. La música conservó instancia, avance y amplitud. Salir y el evento de cierre de ventana liberaron las pistas con audio activo.
+- Pendiente de escucha en Processing para comprobar mezcla, sincronización perceptiva y posibles cortes. Las mediciones internas no evalúan la salida acústica.

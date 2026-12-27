@@ -15,6 +15,7 @@ void setup() {
   // La música pertenece a la aplicación y continúa al reiniciar la partida.
   sonido = new Sonido();
   sonido.cargarMusica(this);
+  sonido.cargarEfectos(this);
   sonido.iniciarMusica();
 }
 

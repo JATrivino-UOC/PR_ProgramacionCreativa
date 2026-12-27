@@ -190,6 +190,7 @@ class Juego {
     terminarObservacion.establecerHabilitado(false);
     int ahora = millis();
     for (Tarjeta tarjeta : tarjetas) tarjeta.iniciarVolteo(false, ahora);
+    sonido.reproducir(Efecto.VOLTEO);
   }
 
   // Solo se cambia de pantalla cuando todas han recuperado su anchura.
@@ -203,6 +204,8 @@ class Juego {
       if (!tarjeta.volteoFinalizado()) terminado = false;
     }
     if (terminado) {
+      // El audio del giro dura algo más que la animación conjunta.
+      sonido.detenerEfectos();
       cerrandoMemorizacion = false;
       estado = EstadoJuego.RECUPERACION;
     }
@@ -256,17 +259,20 @@ class Juego {
     if (elegida.recuerdo.id == actual.id) {
       resultados.put(actual.id, ResultadoRecuerdo.RECUPERADO);
       aciertos++;
+      sonido.reproducir(Efecto.ACIERTO);
       // Preparar el filtro una vez. La nueva foto sigue oculta durante el viaje.
       personaje.prepararTransicion(porcentajeMemoria());
       solicitarPista.establecerHabilitado(false);
       turno = EstadoTurno.REVELANDO;
       elegida.iniciarViaje(true, millis());
+      sonido.reproducir(Efecto.VOLTEO);
       return;
     } else {
       resultados.put(actual.id, ResultadoRecuerdo.NO_RECUPERADO);
     }
     // La vibración se amortigua dentro del aviso rojo, sin revelar la foto.
     elegida.iniciarVibracion(millis());
+    sonido.reproducir(Efecto.ERROR);
     iniciarAviso(EstadoTurno.RESPUESTA);
   }
 
@@ -286,6 +292,7 @@ class Juego {
       return;
     }
     relojRecuperacion.agregarTiempo(EXTRA_PISTA_MS);
+    sonido.reproducir(Efecto.BOTON);
     solicitarPista.establecerTexto("Pista utilizada");
     pistaUsada = true;
     pistaVisible = true;
@@ -306,10 +313,12 @@ class Juego {
     relojRecuperacion.detener();
     resultados.put(obtenerRecuerdoActual().id, ResultadoRecuerdo.NO_RECUPERADO);
     iniciarAviso(EstadoTurno.TIEMPO_AGOTADO);
+    sonido.reproducir(Efecto.TIEMPO_AGOTADO);
   }
 
   // Solo se ejecuta en la transición del viaje de ida a la exposición.
   private void emitirParticulas() {
+    sonido.reproducir(Efecto.PARTICULAS);
     for (int i = 0; i < CANTIDAD_PARTICULAS; i++) {
       int instante = inicioRespuesta + i * INTERVALO_EMISION_MS;
       particulas.add(new Particula(seleccionada.puntoEnFotografia(), centroRetrato, instante));
@@ -336,6 +345,7 @@ class Juego {
       actualizarParticulas(ahora);
       if (!particulas.isEmpty()) return;
       turno = EstadoTurno.RECUPERANDO_MEMORIA;
+      sonido.reproducir(Efecto.RECUPERACION);
       inicioRecuperacion = ahora;
     }
 
@@ -351,6 +361,7 @@ class Juego {
     if (t >= 1 && ahora - inicioRespuesta >= DURACION_RESPUESTA_MS) {
       turno = EstadoTurno.OCULTANDO;
       seleccionada.iniciarViaje(false, ahora);
+      sonido.reproducir(Efecto.VOLTEO);
     }
   }
 
@@ -381,6 +392,8 @@ class Juego {
     }
 
     // Una sola salida para registrar el turno y preparar el siguiente.
+    // Evita que las colas de error o recuperación invadan el siguiente relato.
+    sonido.detenerEfectos();
     turno = EstadoTurno.POR_PRESENTAR;
     seleccionada = null;
     pistaVisible = false;
@@ -488,13 +501,17 @@ class Juego {
   // Las instrucciones y la memorización se reservan para el primer acceso.
   void soltarRaton() {
     if (estado == EstadoJuego.INICIO && comenzar.soltar()) {
+      sonido.reproducir(Efecto.BOTON);
       // La distribución ya está preparada desde INICIO.
       estado = EstadoJuego.CAMINO;
     } else if (estado == EstadoJuego.CAMINO && hitos[faseActual - 1].soltar()) {
+      sonido.reproducir(Efecto.BOTON);
       estado = faseActual == 1 ? EstadoJuego.INSTRUCCIONES : EstadoJuego.RECUPERACION;
     } else if (estado == EstadoJuego.INSTRUCCIONES && estoyPreparado.soltar()) {
+      sonido.reproducir(Efecto.BOTON);
       estado = EstadoJuego.MEMORIZACION;
     } else if (estado == EstadoJuego.MEMORIZACION && terminarObservacion.soltar()) {
+      sonido.reproducir(Efecto.BOTON);
       finalizarMemorizacion();
     } else if (estado == EstadoJuego.RECUPERACION) {
       if (turno != EstadoTurno.EN_CURSO) return;
@@ -506,8 +523,11 @@ class Juego {
       boolean repetir = volverAJugar.soltar();
       boolean cerrar = salir.soltar();
       if (repetir) {
+        sonido.detenerEfectos();
+        sonido.reproducir(Efecto.BOTON);
         reiniciarPartida();
       } else if (cerrar) {
+        sonido.reproducir(Efecto.BOTON);
         // Evita otra acción mientras Processing termina el fotograma y cierra.
         volverAJugar.establecerHabilitado(false);
         salir.establecerHabilitado(false);

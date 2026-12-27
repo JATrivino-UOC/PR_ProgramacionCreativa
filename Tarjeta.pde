@@ -22,6 +22,7 @@ class Tarjeta {
   private final int LIMITE_MS = 2500;
   private final PVector origen, posicion, objetivo, tamano, tamanoObjetivo;
   private final PVector velocidad = new PVector();
+  private boolean rebotePendiente;
   private final PVector velocidadTamano = new PVector();
   private boolean moviendo, vibrando;
   private float amortiguacion;
@@ -51,6 +52,7 @@ class Tarjeta {
 
   // La ida y el regreso comparten la física y el reloj del volteo.
   void iniciarViaje(boolean ida, int ahora) {
+    rebotePendiente = ida;
     if (ida) {
       objetivo.set(640, 360);
       tamanoObjetivo.set(320, 240);
@@ -67,6 +69,7 @@ class Tarjeta {
   void iniciarVibracion(int ahora) {
     objetivo.set(origen);
     tamanoObjetivo.set(anchoRec, altoRec);
+    rebotePendiente = false;
     amortiguacion = C_ERROR;
     iniciarMovimiento(ahora, true);
     velocidad.x = IMPULSO_ERROR;
@@ -102,6 +105,13 @@ class Tarjeta {
     int pasos = min(transcurrido, LIMITE_MS) * PASOS_POR_SEGUNDO / 1000;
     while (pasosIntegrados < pasos) {
       integrar(posicion, objetivo, velocidad, vibrando ? K_ERROR : K_MUELLE, amortiguacion);
+      // El producto escalar cambia de signo al cruzar el plano del destino.
+      // Se comprueba en cada paso físico para detectar incluso un cruce entre fotogramas.
+      if (rebotePendiente && (posicion.x - objetivo.x) * (objetivo.x - origen.x)
+          + (posicion.y - objetivo.y) * (objetivo.y - origen.y) > 0) {
+        rebotePendiente = false;
+        sonido.reproducir(Efecto.REBOTE);
+      }
       if (!vibrando) integrar(tamano, tamanoObjetivo, velocidadTamano, K_MUELLE, C_TAMANO);
       pasosIntegrados++;
     }
