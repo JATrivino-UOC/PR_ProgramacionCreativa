@@ -226,7 +226,7 @@ Se comprobó el bucle natural sin saltos manuales. A los 119 s la pista seguía 
 | Archivo | Duración en segundos | Amplitud medida | Inicio |
 |---|---:|---:|---|
 | musica_ambiental.mp3 | 115,032 | 0,15 | Inicio del juego, en bucle |
-| boton.mp3 | 0,496 | 0,40 | Confirmación de botón o hito activo |
+| boton.mp3 | 0,496 | 0,40 inicial | Confirmación de botón o hito activo. Ajuste posterior a 0,05 |
 | volteo.mp3 | 1,032 | 0,65 | Giro colectivo, ida y regreso |
 | rebote.mp3 | 2,520 | 0,45 | Primer cruce físico del destino en la ida |
 | acierto.mp3 | 2,064 | 0,80 | Registro del acierto |
@@ -238,3 +238,4 @@ Se comprobó el bucle natural sin saltos manuales. A los 119 s la pista seguía 
 - El volteo supera los 800 ms del giro, el error supera los 1500 ms del aviso y la recuperación supera ampliamente los 700 ms del fundido. Rebote, acierto y partículas también pueden solaparse con eventos posteriores del mismo turno. Se detienen las colas al concluir el giro colectivo, resolver el turno o reiniciar antes de sonar el botón. Salir no espera al audio.
 - Compilación correcta con processing-java. En tres partidas con reloj y ratón simulados (10, 0 y 5 aciertos) se midieron 29 confirmaciones, 33 volteos, 15 aciertos con un rebote, una emisión y una recuperación cada uno, 10 errores y 5 vencimientos. Se probaron pista, plazo ampliado, cierres manual y automático de la memorización, cancelaciones, pulsaciones repetidas y dos reinicios. La música conservó instancia, avance y amplitud. Salir y el evento de cierre de ventana liberaron las pistas con audio activo.
 - Pendiente de escucha en Processing para comprobar mezcla, sincronización perceptiva y posibles cortes. Las mediciones internas no evalúan la salida acústica.
+- Tras la escucha del estudiante, se redujo con asistencia de IA (Codex) la amplitud compartida de botones e hitos en Sonido.pde del 40 % al 5 %. Se conservan el MP3, la sincronización y los demás volúmenes. Pendiente de escucha al 5 %.

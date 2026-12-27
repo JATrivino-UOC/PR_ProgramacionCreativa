@@ -1,6 +1,6 @@
 // Cada efecto conserva su archivo y su amplitud, independientes de la música.
 enum Efecto {
-  BOTON("boton", 0.40f),
+  BOTON("boton", 0.05f),
   VOLTEO("volteo", 0.65f),
   REBOTE("rebote", 0.45f),
   ACIERTO("acierto", 0.80f),
