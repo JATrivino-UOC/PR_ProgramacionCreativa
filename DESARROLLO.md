@@ -54,12 +54,16 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 
 ## Bloque 8. Resultado final
 - [x] Paso 1. Composición de RESULTADO verificada por el estudiante.
-- [ ] Paso 2 implementado y probado. Pendiente de validación del estudiante en Processing.
+- [x] Paso 2 verificado por el estudiante. Bloque 8 completado.
+
+## Bloque 9. Sonido
+- [x] Paso 1. Selección y preparación de los nueve MP3 completadas por el estudiante.
+- [ ] Paso 2. Música ambiental implementada. Pendiente de escucha y validación del estudiante en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
 - Documentación de la autoría, procedencia y licencias de las fotografías.
-- Música y efectos sonoros.
+- Integración de los efectos sonoros.
 - Pruebas de flujo completo, tiempos agotados, ayuda, errores, aciertos, reinicio y límites de interacción.
 - Revisión de clases, funciones, comentarios, fuentes, licencias y documentación de asistencia de IA.
 
@@ -206,4 +210,12 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - reiniciarPartida() sustituye a reiniciarProgreso(). Se llama al construir Juego después de cargar los recursos y al confirmar «Volver a jugar». Prepara dos mezclas independientes de los recuerdos en memoria, crea tarjetas nuevas y restablece resultados, progreso, retrato, pista, relojes, hitos y efectos antes de mostrar INICIO. «Comenzar» abre CAMINO sin volver a mezclar.
 - Compilación correcta con processing-java --build. En una instancia con ratón y reloj simulados se completaron tres partidas consecutivas del 100 %, 0 % y 50 % con la pista disponible en cada una. Se comprobaron los dos reinicios, errores y vencimientos, las diez asociaciones y preguntas sin duplicados, recursos originales, indicadores, animaciones, cancelaciones y clics rápidos.
 - Otra prueba temporal abrió una ventana de Processing en RESULTADO y simuló la pulsación y liberación sobre «Salir». Processing confirmó el cierre y el proceso terminó con código 0. No se incorporaron controles de prueba al proyecto.
-- Pendiente de validación manual antes del bloque 9.
+- El estudiante confirmó el cierre del bloque 8.
+
+### Bloque 9, pasos 1 y 2 · 27 de diciembre de 2026
+- Inventario de data/sonidos/ sin cambios en los recursos. La pista ambiental es musica_ambiental.mp3 (115,032 s). Quedan sin integrar acierto.mp3, boton.mp3, error.mp3, particulas.mp3, rebote.mp3, recuperacion.mp3, tiempo_agotado.mp3 y volteo.mp3.
+- Con asistencia de IA (Codex) se creó Sonido.pde y se modificó FragmentosDeMemoria.pde. Tras instalar Processing Sound 2.4.0, processing-java --build compiló el proyecto correctamente.
+- setup() carga un único SoundFile sin caché, inicia loop() y aplica inmediatamente amp(0.15) porque el arranque restablece la amplitud. La pista queda fuera de draw() y de reiniciarPartida(). Si falta el archivo o falla el audio se informa por consola. dispose() detiene la música y libera la referencia antes de completar el cierre de Processing.
+Se comprobó el bucle natural sin saltos manuales. A los 119 s la pista seguía activa en el segundo 4 de la siguiente repetición. Se comprobó la liberación al pulsar Salir y al enviar el evento de cierre de ventana.
+- En tres partidas simuladas consecutivas con 10, 0 y 5 aciertos se comprobó que la pista seguía activa, con la misma instancia y sin retrocesos de posición durante las fases, animaciones, resultados y dos reinicios. La amplitud medida al principio y al final fue 0,15.
+- Pendiente de escucha manual para valorar el volumen, la unión entre repeticiones y la ausencia de cortes o superposiciones durante la partida.

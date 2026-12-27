@@ -1,4 +1,7 @@
+import processing.sound.*;
+
 Juego juego;
+Sonido sonido;
 
 
 void setup() {
@@ -8,6 +11,18 @@ void setup() {
 
   cargarRecursos();
   juego = new Juego();
+
+  // La música pertenece a la aplicación y continúa al reiniciar la partida.
+  sonido = new Sonido();
+  sonido.cargarMusica(this);
+  sonido.iniciarMusica();
+}
+
+// Processing pasa por aquí tanto al ejecutar exit() como al cerrar la ventana.
+@Override
+public void dispose() {
+  if (sonido != null) sonido.liberar();
+  super.dispose();
 }
 
 void draw() {
