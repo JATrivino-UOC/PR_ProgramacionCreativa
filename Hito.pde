@@ -1,6 +1,6 @@
 // Aspectos posibles de una fase en el camino de la memoria.
 enum EstadoHito {
-  BLOQUEADO, DISPONIBLE, ACTIVO, COMPLETADO
+  BLOQUEADO, ACTIVO, COMPLETADO
 }
 
 // El contorno de las fases completadas deja destacar el halo del hito activo.
@@ -78,9 +78,6 @@ class Hito {
       borde = lerpColor(DORADO, MARRON, 0.45);
       numero = lerpColor(CREMA, MARRON, 0.25);
       break;
-    case DISPONIBLE:
-      // El dorado sin atenuar identifica la próxima fase habilitada.
-      break;
     case ACTIVO:
       // Un ciclo de tres segundos mantiene el ritmo aunque varíen los FPS.
       float intensidad = 85 + 35 * sin(TWO_PI * (millis() % 3000) / 3000.0);
@@ -108,7 +105,7 @@ class Hito {
       break;
     }
 
-    // El disco y el número comparten el mismo centro en los cuatro estados.
+    // El disco y el número comparten el mismo centro en los tres estados.
     fill(interior);
     stroke(borde);
     strokeWeight(3);

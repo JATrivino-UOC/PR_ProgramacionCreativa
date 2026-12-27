@@ -4,6 +4,9 @@ PImage fondoCamino;
 PImage marcoPantalla;
 Personaje personaje;
 
+// Centro común del retrato en recuperación y resultado, y destino de las luces.
+final PVector CENTRO_RETRATO = new PVector(250, 334);
+
 // Recursos tipográficos
 PFont fuenteTitulo;
 PFont fuenteTexto;

@@ -1,14 +1,14 @@
+// Cada pantalla conserva su título y comparte el fondo con su marco.
+void dibujarFondoConMarco(PImage fondo) {
+  imageMode(CORNER);
+  image(fondo, 0, 0, width, height);
+  image(marcoPantalla, 0, 0, width, height);
+}
+
 // Representación de la pantalla de inicio
 void dibujarInicio() {
   background(VERDE_OSCURO);
-
-  imageMode(CORNER);
-
-  // Fondo de la pantalla
-  image(fondoVerde, 0, 0, width, height);
-
-  // Marco ornamental
-  image(marcoPantalla, 0, 0, width, height);
+  dibujarFondoConMarco(fondoVerde);
 
   // Título y texto introductorio
   dibujarTituloInicio();
@@ -58,9 +58,7 @@ void dibujarTituloInicio() {
 void dibujarCamino(Hito[] hitos) {
   pushStyle();
   background(VERDE_OSCURO);
-  imageMode(CORNER);
-  image(fondoCamino, 0, 0, width, height);
-  image(marcoPantalla, 0, 0, width, height);
+  dibujarFondoConMarco(fondoCamino);
 
   // La sombra separa las letras doradas del cielo y las montañas.
   String titulo = "El camino de la memoria";
@@ -77,12 +75,10 @@ void dibujarCamino(Hito[] hitos) {
   popStyle();
 }
 
-// Fondo común de las instrucciones y la pantalla de memorización.
+// Las cuatro pantallas con título centrado usan el fondo verde.
 void dibujarFondoConTitulo(String titulo, float y) {
   pushStyle();
-  imageMode(CORNER);
-  image(fondoVerde, 0, 0, width, height);
-  image(marcoPantalla, 0, 0, width, height);
+  dibujarFondoConMarco(fondoVerde);
   textAlign(CENTER, CENTER);
   textFont(fuenteTitulo, 48);
   fill(DORADO);
@@ -240,7 +236,7 @@ void dibujarTiempoRecuperacion(int restante, int total) {
 
 // El texto y el relleno se calculan con el mismo porcentaje de la partida.
 void dibujarMemoriaPersonal(float porcentaje) {
-  personaje.dibujarRetrato(250, 334, 276, 4);
+  personaje.dibujarRetrato(CENTRO_RETRATO.x, CENTRO_RETRATO.y, 276, 4);
   textFont(fuenteNegrita, 30);
   fill(CREMA);
   text("Memoria recuperada", 250, 536);

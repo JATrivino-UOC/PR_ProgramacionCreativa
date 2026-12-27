@@ -67,7 +67,8 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Paso 2. Revisión y ajustes visuales verificados por el estudiante.
 - [x] Paso 3. Indicadores por fase y revelación del nombre verificados por el estudiante.
 - [x] Paso 4. Validado por el estudiante. Juego fluido, animaciones y sonidos correctos. Se observó espera al pulsar Play.
-- [x] Paso 5.1. Cambios descartados por decisión del estudiante. Restauración pendiente de validación en Processing.
+- [x] Paso 5.1. Cambios descartados por decisión del estudiante. Restauración validada en Processing.
+- [ ] Pasos 5.2 y 5.3 unificados. Limpieza, simplificación y organización del código pendientes de validación en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
@@ -97,7 +98,7 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Tras la validación del estudiante, el siguiente bloque abordará el paisaje y los cinco hitos.
 
 ### Bloque 3, paso 2
-- Con asistencia de IA (Codex) se creó Hito.pde y se actualizaron Configuracion.pde, Juego.pde y Pantallas.pde. El camino sustituye la vista provisional. ESPECIFICACIONES.md recoge las posiciones y los cuatro estados visuales.
+- Con asistencia de IA (Codex) se creó Hito.pde y se actualizaron Configuracion.pde, Juego.pde y Pantallas.pde. El camino sustituyó la vista provisional. ESPECIFICACIONES.md recoge las posiciones y los tres estados definitivos de los hitos.
 - Compilación correcta mediante processing-java --build. El estudiante validó la composición y el centrado de los hitos.
 
 ### Bloque 3, paso 3
@@ -150,7 +151,7 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Con asistencia de Codex se actualizaron Juego.pde y ESPECIFICACIONES.md. «Comenzar a memorizar» mide 400 × 58 px y mantiene su centro en (640, 628). «Estoy preparado» sigue finalizando la observación. Compilación correcta con processing-java y comprobación de los dos rótulos mediante clics simulados.
 
 ### Bloque 6, paso 2 · 26 de diciembre de 2026
-- Con asistencia de IA (Codex) se actualizó Juego.pde. Al comenzar, Fisher-Yates mezcla por separado dos copias de los datos, una para las tarjetas y otra para los relatos. obtenerRecuerdoActual() consulta la fase y los turnos resueltos. obtenerTarjetaCorrecta() compara identificadores permanentes.
+- Con asistencia de IA (Codex) se actualizó Juego.pde. Al comenzar, Fisher-Yates mezcla por separado dos copias de los datos, una para las tarjetas y otra para los relatos. obtenerRecuerdoActual() consulta la fase y los turnos resueltos. La versión definitiva compara los identificadores permanentes al confirmar la respuesta.
 - Compilación correcta con processing-java --build. En 100 partidas simuladas se observaron 100 secuencias distintas y los diez posibles recuerdos iniciales. Los 1000 turnos tuvieron una única tarjeta correcta. Se conservaron las asociaciones y el orden del CSV, con dos turnos por fase y sin repeticiones ni omisiones. Se comprobaron los textos e indicadores de los diez turnos de una partida en memoria.
 - La prueba temporal simuló la resolución de cada turno sin añadir controles. En la interfaz solo puede comprobarse el primer recuerdo de cada partida hasta implementar la interacción.
 
@@ -294,3 +295,13 @@ El estudiante validó las pruebas del paso 4 en Processing sin ralentizaciones p
 Con asistencia de IA (Codex) se estudiaron e implementaron optimizaciones de arranque y dibujo, una caché de difuminado y una comprobación adicional de identificadores duplicados. Por decisión del estudiante se revirtieron todos los cambios del paso 5.1, incluida la validación adicional, y se eliminaron las dos imágenes derivadas. La versión actual recupera el código del paso 4 (45cff92) y genera el difuminado mediante BLUR de Processing a partir del retrato original.
 
 La espera al arrancar no justificaba añadir recursos ni complejidad. El estudiante no percibió problemas de rendimiento durante las partidas. Por el carácter académico del proyecto se priorizan la sencillez, la legibilidad, la organización y la comprensión del código.
+
+### Bloque 10, pasos 5.2 y 5.3 · Limpieza, simplificación y organización
+
+Se unificaron ambos pasos tras validar la restauración. Con asistencia de IA (Codex) se revisaron las doce pestañas y se modificaron Configuracion.pde, Hito.pde, Juego.pde, Pantallas.pde, Sonido.pde y Tarjeta.pde. El conjunto pasó de 2088 a 2067 líneas físicas.
+
+- Se eliminó la búsqueda de la tarjeta correcta que solo utilizaban las pruebas externas. El juego sigue contrastando los ID al confirmar. Los hitos tienen tres estados definitivos, bloqueado, activo y completado, recogidos en ESPECIFICACIONES.md.
+- Se agruparon los atributos de Juego por función, se aclaró el nombre del botón de instrucciones y se separó el cierre. Se conservaron las inicializaciones, comprobaciones de tiempo, datos narrativos y variables físicas.
+- Se centralizaron fondo y marco, centro del retrato y destino de las luces, caras y márgenes de las tarjetas, carga y parada de pistas. Se mantuvieron las dimensiones propias de las barras y la confirmación de los sonidos en cada evento.
+- Compilación correcta con processing-java antes y después. Con la misma semilla, reloj y ratón simulados, cuatro partidas consecutivas dieron 100 %, 0 %, 100 % y 50 % en ambas versiones. Se comprobó la navegación por las seis pantallas, las dos mezclas, los relojes, la pista, los vencimientos, los aciertos y errores, los indicadores, las animaciones, el fundido, la revelación del nombre y los reinicios. Coincidió la huella conjunta de los píxeles de 175 fotogramas por versión, calculada en memoria.
+- Se probaron las cuatro configuraciones con reproductores reales y se midieron sus amplitudes. Salir y el cierre de ventana liberaron las pistas en dos ejecuciones de Processing. Las huellas de los 31 archivos de data/ permanecieron intactas. Pendiente de comprobación visual, funcional y auditiva del estudiante. No se inició la revisión de comprensión de la arquitectura.

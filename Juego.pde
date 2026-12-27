@@ -15,19 +15,19 @@ enum EstadoTurno {
 
 // Coordina la pantalla activa y dirige las entradas del ratón.
 class Juego {
+  // Pantallas y controles de navegación.
   private EstadoJuego estado = EstadoJuego.INICIO;
-  private Boton comenzar = new Boton(390, 495, 270, 64, "Comenzar", true);
+  private final Boton comenzar = new Boton(390, 495, 270, 64, "Comenzar", true);
+  private final Boton comenzarMemorizacion = new Boton(640, 628, 400, 58, "Comenzar a memorizar", true);
+  // Estos controles solo reciben eventos en RESULTADO.
+  private final Boton volverAJugar = new Boton(694, 631, 260, 54, "Volver a jugar", true);
+  private final Boton salir = new Boton(966, 631, 220, 54, "Salir", true);
+
   // Con ancho y alto iguales, la zona redondeada de Boton es circular.
   // Centros comunes al dibujo y al clic, con margen respecto al marco ornamental.
   private final Boton musica = new Boton(1123, 88, 42, 42, "", true);
   private final Boton efectos = new Boton(1175, 88, 42, 42, "", true);
   private Boton sonidoPulsado;
-
-  // Estos controles solo reciben eventos en RESULTADO.
-  private final Boton volverAJugar = new Boton(694, 631, 260, 54, "Volver a jugar", true);
-  private final Boton salir = new Boton(966, 631, 220, 54, "Salir", true);
-
-  private final Boton estoyPreparado = new Boton(640, 628, 400, 58, "Comenzar a memorizar", true);
 
   // Posiciones iniciales sobre el sendero para el lienzo de 1280 × 720.
   private final Hito[] hitos = {
@@ -45,36 +45,42 @@ class Juego {
   private int fasesCompletadas;
   private int recuerdosResueltosEnFase;
 
+  // Las dos mezclas comparten los recuerdos originales y sus identificadores.
   private final Recuerdo[] recuerdos;
   private Recuerdo[] ordenRecuerdos;
-  private final java.util.HashMap<Integer, ResultadoRecuerdo> resultados = new java.util.HashMap<Integer, ResultadoRecuerdo>();
+  private Tarjeta[] tarjetas;
+  private final HashMap<Integer, ResultadoRecuerdo> resultados = new HashMap<Integer, ResultadoRecuerdo>();
   private int aciertos;
-  private Tarjeta pulsada;
-  private Tarjeta seleccionada;
+
+  // Observación inicial y volteo conjunto.
+  private final int DURACION_MEMORIA_MS = 40000;
+  private final Temporizador relojMemoria = new Temporizador(DURACION_MEMORIA_MS);
+  private final Boton terminarObservacion = new Boton(1046, 625, 320, 56, "Estoy preparado", true);
+  private boolean primeraVista;
+  private boolean cerrandoMemorizacion;
+
+  // Turno de recuperación, selección y pista de uso único.
   private final int DURACION_TURNO_MS = 30000;
   private final int EXTRA_PISTA_MS = 15000;
   private final Temporizador relojRecuperacion = new Temporizador(DURACION_TURNO_MS);
   private EstadoTurno turno = EstadoTurno.POR_PRESENTAR;
   private boolean pistaUsada;
   private boolean pistaVisible;
+  private final Boton solicitarPista = new Boton(1069, 625, 258, 54, "Solicitar pista", false);
+  private Tarjeta pulsada;
+  private Tarjeta seleccionada;
+
+  // Avisos, partículas y transición del retrato.
+  private int inicioRespuesta;
+  private final int DURACION_RESPUESTA_MS = 1500;
   private final int CANTIDAD_PARTICULAS = 45;
   private final int INTERVALO_EMISION_MS = 10;
   private final int LIMITE_EFECTO_MS = 1900;
-  private final PVector centroRetrato = new PVector(250, 334);
   private final ArrayList<Particula> particulas = new ArrayList<Particula>();
   // El contador de aciertos determina el valor real. Este valor solo se dibuja.
   private float porcentajeVisual;
   private int inicioRecuperacion;
   private final int DURACION_RECUPERACION_MS = 700;
-  private int inicioRespuesta;
-  private final int DURACION_RESPUESTA_MS = 1500;
-  private boolean primeraVista;
-  private boolean cerrandoMemorizacion;
-  private Tarjeta[] tarjetas;
-  private final Boton solicitarPista = new Boton(1069, 625, 258, 54, "Solicitar pista", false);
-  private final int DURACION_MEMORIA_MS = 40000;
-  private final Temporizador relojMemoria = new Temporizador(DURACION_MEMORIA_MS);
-  private final Boton terminarObservacion = new Boton(1046, 625, 320, 56, "Estoy preparado", true);
 
   Juego() {
     recuerdos = cargarRecuerdos(TOTAL_FASES * RECUERDOS_POR_FASE);
@@ -234,16 +240,6 @@ class Juego {
     return ordenRecuerdos[indice];
   }
 
-  // El ID permanente vincula el relato con su foto, sea cual sea el número visible.
-  Tarjeta obtenerTarjetaCorrecta() {
-    Recuerdo actual = obtenerRecuerdoActual();
-    if (actual == null) return null;
-    for (Tarjeta tarjeta : tarjetas) {
-      if (tarjeta.recuerdo.id == actual.id) return tarjeta;
-    }
-    return null;
-  }
-
   // Una tarjeta recuperada queda bloqueada aunque cambie la fase.
   private boolean recuperada(Tarjeta tarjeta) {
     return resultados.get(tarjeta.recuerdo.id) == ResultadoRecuerdo.RECUPERADO;
@@ -283,9 +279,9 @@ class Juego {
       elegida.iniciarViaje(true, millis());
       sonido.reproducir(Efecto.VOLTEO);
       return;
-    } else {
-      resultados.put(actual.id, ResultadoRecuerdo.NO_RECUPERADO);
     }
+
+    resultados.put(actual.id, ResultadoRecuerdo.NO_RECUPERADO);
     // La vibración se amortigua dentro del aviso rojo, sin revelar la foto.
     elegida.iniciarVibracion(millis());
     sonido.reproducir(Efecto.ERROR);
@@ -337,7 +333,7 @@ class Juego {
     sonido.reproducir(Efecto.PARTICULAS);
     for (int i = 0; i < CANTIDAD_PARTICULAS; i++) {
       int instante = inicioRespuesta + i * INTERVALO_EMISION_MS;
-      particulas.add(new Particula(seleccionada.puntoEnFotografia(), centroRetrato, instante));
+      particulas.add(new Particula(seleccionada.puntoEnFotografia(), CENTRO_RETRATO, instante));
     }
   }
 
@@ -462,8 +458,8 @@ class Juego {
       break;
     case INSTRUCCIONES:
       dibujarInstrucciones();
-      estoyPreparado.dibujar();
-      sobreControl = estoyPreparado.bajoCursor();
+      comenzarMemorizacion.dibujar();
+      sobreControl = comenzarMemorizacion.bajoCursor();
       break;
     case MEMORIZACION:
       dibujarMemorizacion(tarjetas);
@@ -514,7 +510,7 @@ class Juego {
     } else if (estado == EstadoJuego.CAMINO) {
       hitos[faseActual - 1].pulsar();
     } else if (estado == EstadoJuego.INSTRUCCIONES) {
-      estoyPreparado.pulsar();
+      comenzarMemorizacion.pulsar();
     } else if (estado == EstadoJuego.MEMORIZACION) {
       terminarObservacion.pulsar();
     } else if (estado == EstadoJuego.RECUPERACION) {
@@ -545,7 +541,7 @@ class Juego {
     } else if (estado == EstadoJuego.CAMINO && hitos[faseActual - 1].soltar()) {
       sonido.reproducir(Efecto.BOTON);
       estado = faseActual == 1 ? EstadoJuego.INSTRUCCIONES : EstadoJuego.RECUPERACION;
-    } else if (estado == EstadoJuego.INSTRUCCIONES && estoyPreparado.soltar()) {
+    } else if (estado == EstadoJuego.INSTRUCCIONES && comenzarMemorizacion.soltar()) {
       sonido.reproducir(Efecto.BOTON);
       estado = EstadoJuego.MEMORIZACION;
     } else if (estado == EstadoJuego.MEMORIZACION && terminarObservacion.soltar()) {
@@ -565,14 +561,18 @@ class Juego {
         sonido.reproducir(Efecto.BOTON);
         reiniciarPartida();
       } else if (cerrar) {
-        sonido.reproducir(Efecto.BOTON);
-        // Evita otra acción mientras Processing termina el fotograma y cierra.
-        volverAJugar.establecerHabilitado(false);
-        salir.establecerHabilitado(false);
-        relojMemoria.detener();
-        relojRecuperacion.detener();
-        exit();
+        cerrarJuego();
       }
     }
+  }
+
+  // Evita otra acción mientras Processing termina el fotograma y cierra.
+  private void cerrarJuego() {
+    sonido.reproducir(Efecto.BOTON);
+    volverAJugar.establecerHabilitado(false);
+    salir.establecerHabilitado(false);
+    relojMemoria.detener();
+    relojRecuperacion.detener();
+    exit();
   }
 }

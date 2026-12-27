@@ -1,5 +1,10 @@
 // El número pertenece a la posición del tablero, no al identificador del CSV.
 class Tarjeta {
+  // Márgenes de la imagen compartidos con el origen de las partículas.
+  private final int MARGEN_FOTO = 7;
+  private final int RESERVA_PIE = 48;
+  private final int RESERVA_PIE_COMPACTO = 34;
+
   private boolean visible = true;
   private final int DURACION_VOLTEO_MS = 800;
   private int inicioVolteo;
@@ -172,12 +177,7 @@ class Tarjeta {
     pushMatrix();
     aplicarVolteo(x, y, ancho, alto);
     pushStyle();
-    if (visible) {
-      dibujarMarco(x, y, ancho, alto);
-      dibujarCaraVisible(x, y, ancho, alto);
-    } else {
-      dibujarReverso(x, y, ancho, alto);
-    }
+    dibujarCara(x, y, ancho, alto, visible);
     popStyle();
     popMatrix();
   }
@@ -192,18 +192,19 @@ class Tarjeta {
     strokeWeight(2);
     fill(MARRON);
     rect(x, y, ancho, alto, 7);
-
   }
 
-  // El tamaño de presentación no modifica la geometría de memorización.
-  void dibujarReverso(float x, float y, float ancho, float alto) {
-    pushStyle();
+  // Memorización y recuperación comparten el marco y el giro de ambas caras.
+  private void dibujarCara(float x, float y, float ancho, float alto, boolean mostrarFoto) {
     dibujarMarco(x, y, ancho, alto);
-    textFont(fuenteTitulo, min(72, alto * 0.46));
-    textAlign(CENTER, CENTER);
-    fill(CREMA);
-    text(str(numero), x + ancho / 2, y + alto / 2);
-    popStyle();
+    if (mostrarFoto) {
+      dibujarCaraVisible(x, y, ancho, alto, alto == altoRec);
+    } else {
+      textFont(fuenteTitulo, min(72, alto * 0.46));
+      textAlign(CENTER, CENTER);
+      fill(CREMA);
+      text(str(numero), x + ancho / 2, y + alto / 2);
+    }
   }
 
   // Se excluyen los huecos y las esquinas exteriores al borde redondeado.
@@ -221,12 +222,8 @@ class Tarjeta {
     float izquierda = posicion.x - tamano.x / 2;
     float arriba = posicion.y - tamano.y / 2;
     aplicarVolteo(izquierda, arriba, tamano.x, tamano.y);
-    if (visible && recuperada && elegida) {
-      dibujarMarco(izquierda, arriba, tamano.x, tamano.y);
-      dibujarCaraVisible(izquierda, arriba, tamano.x, tamano.y);
-    } else {
-      dibujarReverso(izquierda, arriba, tamano.x, tamano.y);
-    }
+    boolean mostrarFoto = visible && recuperada && elegida;
+    dibujarCara(izquierda, arriba, tamano.x, tamano.y, mostrarFoto);
 
     rectMode(CORNER);
     if (recuperada || elegida) {
@@ -256,11 +253,11 @@ class Tarjeta {
   // de 306 × 192. Solo se eligen puntos de la imagen, con margen para el núcleo.
   PVector puntoEnFotografia() {
     PImage foto = recuerdo.fotografia;
-    float altoFoto = tamano.y - 48;
-    float escala = escalaFoto(tamano.x - 14, altoFoto);
+    float altoFoto = tamano.y - RESERVA_PIE;
+    float escala = escalaFoto(tamano.x - 2 * MARGEN_FOTO, altoFoto);
     float mitadX = foto.width * escala / 2 - 4;
     float mitadY = foto.height * escala / 2 - 4;
-    float centroY = posicion.y - tamano.y / 2 + 7 + altoFoto / 2;
+    float centroY = posicion.y - tamano.y / 2 + MARGEN_FOTO + altoFoto / 2;
     return new PVector(posicion.x + random(-mitadX, mitadX), centroY + random(-mitadY, mitadY));
   }
 
@@ -280,22 +277,18 @@ class Tarjeta {
     popStyle();
   }
 
-  // El pie compacto deja más espacio a la fotografía durante el acierto.
-  private void dibujarCaraVisible(float x, float y, float ancho, float alto) {
-    dibujarCaraVisible(x, y, ancho, alto, alto == altoRec);
-  }
-
+  // El formato compacto reduce el espacio reservado al número y al año.
   private void dibujarCaraVisible(float x, float y, float ancho, float alto, boolean compacta) {
     // La menor escala permite ver la foto completa, incluso si es vertical.
-    float anchoFoto = ancho - 14;
-    float altoFoto = alto - (compacta ? 34 : 48);
+    float anchoFoto = ancho - 2 * MARGEN_FOTO;
+    float altoFoto = alto - (compacta ? RESERVA_PIE_COMPACTO : RESERVA_PIE);
     noStroke();
     fill(VERDE_OSCURO);
-    rect(x + 7, y + 7, anchoFoto, altoFoto);
+    rect(x + MARGEN_FOTO, y + MARGEN_FOTO, anchoFoto, altoFoto);
     PImage foto = recuerdo.fotografia;
     float escala = escalaFoto(anchoFoto, altoFoto);
     imageMode(CENTER);
-    image(foto, x + ancho / 2, y + 7 + altoFoto / 2, foto.width * escala, foto.height * escala);
+    image(foto, x + ancho / 2, y + MARGEN_FOTO + altoFoto / 2, foto.width * escala, foto.height * escala);
 
     // El disco dorado distingue el número que hay que memorizar del año.
     float pie = y + alto - (compacta ? 14 : 21);

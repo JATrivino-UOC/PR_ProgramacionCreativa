@@ -21,9 +21,10 @@ enum Efecto {
 // Gestiona la música y los efectos durante toda la ejecución del juego.
 class Sonido {
   final String RUTA_MUSICA = "sonidos/musica_ambiental.mp3";
-  // Amplitud inicial del 15 % para dejar espacio a los futuros efectos.
+  // Amplitud inicial del 15 % para dejar espacio a los efectos sonoros.
   final float VOLUMEN_MUSICA = 0.15f;
   SoundFile musica;
+  final HashMap<Efecto, SoundFile> efectos = new HashMap<Efecto, SoundFile>();
   // Preferencias de la sesión independientes del progreso de la partida.
   private boolean musicaActiva = true;
   private boolean efectosActivos = true;
@@ -48,23 +49,39 @@ class Sonido {
   boolean efectosActivados() {
     return efectosActivos;
   }
-  final HashMap<Efecto, SoundFile> efectos = new HashMap<Efecto, SoundFile>();
+  // Música y efectos se cargan sin caché y se validan antes de usarlos.
+  private SoundFile cargarPista(PApplet aplicacion, String ruta) {
+    SoundFile pista = null;
+    try {
+      if (!aplicacion.dataFile(ruta).isFile()) {
+        println("No se encuentra data/" + ruta);
+        return null;
+      }
+      pista = new SoundFile(aplicacion, ruta, false);
+      if (pista.frames() > 0) return pista;
+      println("Sin audio reproducible en " + ruta);
+    } catch (RuntimeException | LinkageError fallo) {
+      println("No se pudo cargar " + ruta + ": " + fallo);
+    }
+    if (pista != null) detenerPista(pista);
+    return null;
+  }
+
+  // Si falla un dispositivo, el resto de pistas todavía pueden detenerse.
+  private void detenerPista(SoundFile pista) {
+    try {
+      pista.stop();
+    } catch (RuntimeException | LinkageError fallo) {
+      println("Error al detener la pista: " + fallo);
+    }
+  }
 
   // Precarga independiente para que un archivo defectuoso no afecte a los demás.
   void cargarEfectos(PApplet aplicacion) {
     for (Efecto efecto : Efecto.values()) {
       if (efectos.containsKey(efecto)) continue;
-      try {
-        if (!aplicacion.dataFile(efecto.ruta).isFile()) {
-          println("No se encuentra data/" + efecto.ruta);
-          continue;
-        }
-        SoundFile pista = new SoundFile(aplicacion, efecto.ruta, false);
-        if (pista.frames() > 0) efectos.put(efecto, pista);
-        else println("Sin audio reproducible en " + efecto.ruta);
-      } catch (RuntimeException | LinkageError fallo) {
-        println("No se pudo cargar " + efecto.ruta + ": " + fallo);
-      }
+      SoundFile pista = cargarPista(aplicacion, efecto.ruta);
+      if (pista != null) efectos.put(efecto, pista);
     }
   }
 
@@ -85,35 +102,13 @@ class Sonido {
 
   // Silencia los restos de la partida sin descargar las pistas ni tocar la música.
   void detenerEfectos() {
-    for (SoundFile pista : efectos.values()) {
-      try {
-        pista.stop();
-      } catch (RuntimeException | LinkageError fallo) {
-        println("Error al detener un efecto: " + fallo);
-      }
-    }
+    for (SoundFile pista : efectos.values()) detenerPista(pista);
   }
 
 
   // Se llama una vez en setup. Un fallo de audio permite seguir jugando.
   void cargarMusica(PApplet aplicacion) {
-    if (musica != null) return;
-    if (!aplicacion.dataFile(RUTA_MUSICA).isFile()) {
-      println("No se encuentra la música en data/" + RUTA_MUSICA);
-      return;
-    }
-    try {
-      // No necesitamos guardar otra referencia en la caché de Sound.
-      musica = new SoundFile(aplicacion, RUTA_MUSICA, false);
-      if (musica.frames() <= 0) {
-        println("La pista no contiene audio reproducible: " + RUTA_MUSICA);
-        liberarMusica();
-        return;
-      }
-    } catch (RuntimeException | LinkageError fallo) {
-      println("No se pudo cargar " + RUTA_MUSICA + ": " + fallo);
-      liberarMusica();
-    }
+    if (musica == null) musica = cargarPista(aplicacion, RUTA_MUSICA);
   }
 
   // Inicia el bucle solo si la pista está disponible y detenida.
@@ -141,18 +136,13 @@ class Sonido {
 
   // Detiene la pista sin tener que volver a cargarla.
   void detenerMusica() {
-    if (musica != null) musica.stop();
+    if (musica != null) detenerPista(musica);
   }
 
   // Suelta la referencia incluso si el dispositivo de audio ha fallado.
   void liberarMusica() {
-    try {
-      detenerMusica();
-    } catch (RuntimeException | LinkageError fallo) {
-      println("Error al detener la música: " + fallo);
-    } finally {
-      musica = null;
-    }
+    detenerMusica();
+    musica = null;
   }
 
   // El cierre de Processing libera todas las pistas cargadas sin caché.
