@@ -49,12 +49,12 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 ## Bloque 7. Animaciones
 - [x] Paso 1. Volteo verificado por el estudiante.
 - [x] Paso 2. Desplazamiento, muelle amortiguado y vibración verificados por el estudiante.
-- [ ] Paso 3. Partículas luminosas implementadas y probadas en memoria. Pendiente de validación visual y funcional del estudiante en Processing.
+- [x] Paso 3. Partículas luminosas verificadas por el estudiante.
+- [ ] Paso 4. Recuperación sincronizada con las partículas, implementada y probada en memoria. Pendiente de revisión visual y funcional en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
 - Documentación de la autoría, procedencia y licencias de las fotografías.
-- Sincronizar la recuperación del retrato y el porcentaje con la llegada de las partículas.
 - Resultado final y reinicio.
 - Música y efectos sonoros.
 - Pruebas de flujo completo, tiempos agotados, ayuda, errores, aciertos, reinicio y límites de interacción.
@@ -183,4 +183,11 @@ Añadir entradas breves con tarea, archivos modificados, comprobaciones reales y
 - Núcleos de 2 a 6 px en dorado, amarillo #FFE08A y crema. Opacidad máxima de 165 a 230 sobre 255. Dos halos de 4 y 2,3 veces el diámetro al 8 % y 21 % de opacidad relativa. Entrada de 90 ms, atenuación en los últimos 95 px antes del radio de llegada de 14 px o en los últimos 180 ms de vida.
 - Vida máxima individual de 1350 ms desde la emisión. La tarjeta espera al menos 1500 ms y hasta que se vacíe la colección, con límite de seguridad de 1900 ms. Se retiran las luces en orden inverso y se limpia la colección al reiniciar. El retrato y el porcentaje aún cambian al acertar.
 - Compilación correcta con processing-java --build. Tres partidas con reloj y ratón simulados llegaron a RESULTADO con 10, 0 y 5 aciertos. Las 675 partículas llegaron atenuadas al destino. Se comprobaron los orígenes, tiempos, bloqueo de interacción, retorno de las tarjetas, progresión, ausencia de emisión al fallar, usar pista o agotar el tiempo y limpieza al reiniciar durante una emisión.
-- Pendiente de valorar la fluidez, intensidad y duración en la ventana real antes del paso 4.
+- El estudiante verificó el sistema de partículas.
+
+### Bloque 7, paso 4 · 27 de diciembre de 2026
+- Con asistencia de IA (Codex) se modificaron Juego.pde, Personaje.pde y Pantallas.pde. El acierto se registra al confirmar. El porcentaje real sigue derivándose de aciertos × 10. Se prepara la siguiente imagen una vez por acierto y se mantiene oculta durante la ida, el giro y la emisión.
+- Al vaciarse la colección de partículas, también por seguridad, comienza RECUPERANDO_MEMORIA. Durante 700 ms se aplica u = t²(3 − 2t) al porcentaje visual, el relleno y el fundido. La cifra se redondea. El halo detrás del marco usa 4u(1 − u). Al finalizar se fija el valor exacto, se libera la referencia temporal y al 100 % se usa la imagen original.
+- El regreso exige que termine la transición y se cumplan al menos 1500 ms de exposición desde la estabilización. La exposición y los efectos se solapan. En 15 aciertos con reloj simulado y muestreo cada 10 ms, la secuencia completa desde el clic hasta el avance duró entre 3,88 y 4,35 s, con media de 4,12 s.
+- Compilación correcta con processing-java --build. Partidas aisladas de 0, 5 y 10 aciertos terminaron en 0 %, 50 % y 100 %. Se comprobaron los tiempos, los clics repetidos, la pista, los errores, vencimientos, retorno, permanencia entre fases, límite de partículas y reinicio durante el halo. Se revisó un fotograma a mitad del fundido.
+- Pendiente de validación por el estudiante en la ventana real antes del bloque 8.

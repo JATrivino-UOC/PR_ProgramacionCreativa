@@ -209,7 +209,7 @@ void dibujarTiempoMemoria(int restante, int duracion) {
 }
 
 // La fase indica el avance del recorrido, independiente de la memoria recuperada.
-void dibujarRecuperacion(String indicador, String relato, String pista, boolean agotado, int porcentaje) {
+void dibujarRecuperacion(String indicador, String relato, String pista, boolean agotado, float porcentaje) {
   dibujarFondoConTitulo("Recupera mis recuerdos", 82);
   pushStyle();
   textAlign(CENTER, CENTER);
@@ -239,14 +239,14 @@ void dibujarTiempoRecuperacion(int restante, int total) {
 }
 
 // El texto y el relleno se calculan con el mismo porcentaje de la partida.
-void dibujarMemoriaPersonal(int porcentaje) {
+void dibujarMemoriaPersonal(float porcentaje) {
   personaje.dibujarRetrato(250, 334, 276, 4);
   textFont(fuenteNegrita, 30);
   fill(CREMA);
   text("Memoria recuperada", 250, 536);
   textFont(fuenteTitulo, 39);
   fill(DORADO);
-  text(porcentaje + " %", 250, 584);
+  text(round(porcentaje) + " %", 250, 584);
   dibujarBarraRecuperacion(100, 617, 300, porcentaje / 100.0, DORADO, ACIERTO);
 }
 

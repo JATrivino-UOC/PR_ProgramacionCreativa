@@ -2,31 +2,65 @@
 class Personaje {
   private final PImage original;
   private PImage retratoVisible;
+  private PImage siguienteRetrato;
+  private float mezcla;
   private final int DIFUMINADO_MAXIMO = 38;
-  private int difuminadoActual = -1;
+  private boolean difuminadoInicial;
 
   // Al inicio todavía no se ha recuperado ningún recuerdo.
   Personaje(PImage retrato) {
     original = retrato;
-    actualizarRecuperacion(0);
+    reiniciarRetrato();
   }
 
-  // Admite porcentajes intermedios para la futura transición tras cada acierto.
-  void actualizarRecuperacion(float porcentaje) {
-    float memoria = constrain(porcentaje, 0, 100);
-    int nivel = round(map(memoria, 0, 100, DIFUMINADO_MAXIMO, 0));
-    if (nivel == difuminadoActual) {
-      return;
-    }
+  // Genera cada nivel a partir de la imagen intacta, nunca de otra copia filtrada.
+  private PImage retratoConFiltro(int nivel) {
+    if (nivel == 0) return original;
+    PImage copia = original.get();
+    copia.filter(BLUR, nivel);
+    return copia;
+  }
 
-    // Cada filtro parte de una copia limpia para evitar acumular desenfoque.
-    if (nivel > 0) {
-      retratoVisible = original.get();
-      retratoVisible.filter(BLUR, nivel);
-    } else {
-      retratoVisible = original;
+  // Descarta también una posible transición interrumpida por el reinicio.
+  void reiniciarRetrato() {
+    siguienteRetrato = null;
+    mezcla = 0;
+    if (!difuminadoInicial) {
+      retratoVisible = retratoConFiltro(DIFUMINADO_MAXIMO);
     }
-    difuminadoActual = nivel;
+    difuminadoInicial = true;
+  }
+
+  // Solo al confirmar el acierto se prepara el destino, sin cambiar la vista.
+  void prepararTransicion(int porcentaje) {
+    int nivel = round(map(porcentaje, 0, 100, DIFUMINADO_MAXIMO, 0));
+    siguienteRetrato = retratoConFiltro(nivel);
+    mezcla = 0;
+  }
+
+  // Tras el fundido se conserva solo la nueva vista y la foto original.
+  void actualizarTransicion(float avance) {
+    if (siguienteRetrato == null) return;
+    mezcla = avance;
+    if (avance >= 1) {
+      retratoVisible = siguienteRetrato;
+      siguienteRetrato = null;
+      difuminadoInicial = false;
+      mezcla = 0;
+    }
+  }
+
+  // La luz se desvanece en ambos extremos y queda detrás del marco.
+  private void dibujarHalo(float ancho, float alto) {
+    float intensidad = 4 * mezcla * (1 - mezcla);
+    if (intensidad <= 0) return;
+    noFill();
+    strokeWeight(2);
+    for (int i = 1; i <= 10; i++) {
+      float interior = 1 - i / 11.0;
+      stroke(lerpColor(DORADO, CREMA, interior), 125 * intensidad * interior * interior);
+      rect(0, 0, ancho + 42 + 4*i, alto + 42 + 4*i, 3 + 2*i);
+    }
   }
 
   // Ajusta la altura al ancho indicado sin deformar la fotografía.
@@ -41,8 +75,14 @@ class Personaje {
     rectMode(CENTER);
     imageMode(CENTER);
     noTint();
+    dibujarHalo(ancho, alto);
     dibujarMarco(ancho, alto);
     image(retratoVisible, 0, 0, ancho, alto);
+    if (siguienteRetrato != null && mezcla > 0) {
+      tint(255, 255 * mezcla);
+      image(siguienteRetrato, 0, 0, ancho, alto);
+      noTint();
+    }
 
     popStyle();
     popMatrix();

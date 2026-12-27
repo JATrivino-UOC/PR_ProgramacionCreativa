@@ -10,7 +10,7 @@ enum ResultadoRecuerdo {
 
 // El reloj solo corre mientras el jugador puede responder.
 enum EstadoTurno {
-  POR_PRESENTAR, EN_CURSO, REVELANDO, RESPUESTA, OCULTANDO, TIEMPO_AGOTADO
+  POR_PRESENTAR, EN_CURSO, REVELANDO, RESPUESTA, RECUPERANDO_MEMORIA, OCULTANDO, TIEMPO_AGOTADO
 }
 
 // Coordina la pantalla activa y dirige las entradas del ratón.
@@ -53,6 +53,10 @@ class Juego {
   private final int LIMITE_EFECTO_MS = 1900;
   private final PVector centroRetrato = new PVector(250, 334);
   private final ArrayList<Particula> particulas = new ArrayList<Particula>();
+  // El contador de aciertos determina el valor real. Este valor solo se dibuja.
+  private float porcentajeVisual;
+  private int inicioRecuperacion;
+  private final int DURACION_RECUPERACION_MS = 700;
   private int inicioRespuesta;
   private final int DURACION_RESPUESTA_MS = 1500;
   private boolean primeraVista;
@@ -113,7 +117,9 @@ class Juego {
       resultados.put(recuerdo.id, ResultadoRecuerdo.PENDIENTE);
     }
     aciertos = 0;
-    personaje.actualizarRecuperacion(porcentajeMemoria());
+    porcentajeVisual = porcentajeMemoria();
+    inicioRecuperacion = 0;
+    personaje.reiniciarRetrato();
     turno = EstadoTurno.POR_PRESENTAR;
     particulas.clear();
     inicioRespuesta = 0;
@@ -242,9 +248,8 @@ class Juego {
     if (elegida.recuerdo.id == actual.id) {
       resultados.put(actual.id, ResultadoRecuerdo.RECUPERADO);
       aciertos++;
-      // El retrato solo cambia al acertar o al reiniciar, nunca en draw().
-      personaje.actualizarRecuperacion(porcentajeMemoria());
-      // La recuperación sigue siendo inmediata. La exposición empieza al terminar el giro.
+      // Preparar el filtro una vez. La nueva foto sigue oculta durante el viaje.
+      personaje.prepararTransicion(porcentajeMemoria());
       solicitarPista.establecerHabilitado(false);
       turno = EstadoTurno.REVELANDO;
       elegida.iniciarViaje(true, millis());
@@ -316,6 +321,31 @@ class Juego {
     }
   }
 
+  // La colección incluye también las luces pendientes de emisión. Su vaciado
+  // normal o por seguridad activa una única transición, incluso con FPS bajos.
+  private void actualizarAcierto(int ahora) {
+    if (turno == EstadoTurno.RESPUESTA) {
+      actualizarParticulas(ahora);
+      if (!particulas.isEmpty()) return;
+      turno = EstadoTurno.RECUPERANDO_MEMORIA;
+      inicioRecuperacion = ahora;
+    }
+
+    // Smoothstep empieza y termina con velocidad nula. El destino siempre
+    // se obtiene de los aciertos, sin sumar incrementos entre fotogramas.
+    float t = constrain((ahora - inicioRecuperacion) / float(DURACION_RECUPERACION_MS), 0, 1);
+    float avance = t * t * (3 - 2 * t);
+    int meta = porcentajeMemoria();
+    porcentajeVisual = t >= 1 ? meta : lerp(meta - 10, meta, avance);
+    personaje.actualizarTransicion(avance);
+
+    // La exposición y la recuperación se solapan. No se añade otra pausa.
+    if (t >= 1 && ahora - inicioRespuesta >= DURACION_RESPUESTA_MS) {
+      turno = EstadoTurno.OCULTANDO;
+      seleccionada.iniciarViaje(false, ahora);
+    }
+  }
+
   // Acierto: giro de apertura, exposición completa y giro de cierre.
   // Los errores y vencimientos conservan únicamente su aviso de 1,5 segundos.
   private void actualizarRespuesta() {
@@ -335,15 +365,11 @@ class Juego {
         emitirParticulas();
         return;
       }
-    } else {
-      // El regreso exige tanto la exposición mínima como el fin de las luces.
-      if (!particulas.isEmpty()) actualizarParticulas(ahora);
-      if (ahora - inicioRespuesta < DURACION_RESPUESTA_MS || !particulas.isEmpty()) return;
-      if (seleccionada != null && recuperada(seleccionada)) {
-        turno = EstadoTurno.OCULTANDO;
-        seleccionada.iniciarViaje(false, ahora);
-        return;
-      }
+    } else if (seleccionada != null && recuperada(seleccionada)) {
+      actualizarAcierto(ahora);
+      return;
+    } else if (ahora - inicioRespuesta < DURACION_RESPUESTA_MS) {
+      return;
     }
 
     // Una sola salida para registrar el turno y preparar el siguiente.
@@ -358,7 +384,7 @@ class Juego {
       + " · Recuerdo " + (recuerdosResueltosEnFase + 1) + " de " + RECUERDOS_POR_FASE;
     Recuerdo actual = obtenerRecuerdoActual();
     dibujarRecuperacion(indicador, actual.recuerdo, pistaVisible ? actual.pista : "",
-      turno == EstadoTurno.TIEMPO_AGOTADO, porcentajeMemoria());
+      turno == EstadoTurno.TIEMPO_AGOTADO, porcentajeVisual);
     if (turno == EstadoTurno.POR_PRESENTAR) iniciarTurno();
     int total = DURACION_TURNO_MS + (pistaVisible ? EXTRA_PISTA_MS : 0);
     dibujarTiempoRecuperacion(relojRecuperacion.tiempoRestante(), total);
