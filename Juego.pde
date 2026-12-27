@@ -18,8 +18,9 @@ class Juego {
   private EstadoJuego estado = EstadoJuego.INICIO;
   private Boton comenzar = new Boton(390, 495, 270, 64, "Comenzar", true);
   // Con ancho y alto iguales, la zona redondeada de Boton es circular.
-  private final Boton musica = new Boton(1138, 76, 42, 42, "", true);
-  private final Boton efectos = new Boton(1190, 76, 42, 42, "", true);
+  // Centros comunes al dibujo y al clic, con margen respecto al marco ornamental.
+  private final Boton musica = new Boton(1123, 88, 42, 42, "", true);
+  private final Boton efectos = new Boton(1175, 88, 42, 42, "", true);
   private Boton sonidoPulsado;
 
   // Estos controles solo reciben eventos en RESULTADO.

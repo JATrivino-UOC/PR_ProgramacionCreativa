@@ -3,6 +3,9 @@ enum EstadoHito {
   BLOQUEADO, DISPONIBLE, ACTIVO, COMPLETADO
 }
 
+// El contorno de las fases completadas deja destacar el halo del hito activo.
+final color CONTORNO_HITO_COMPLETADO = #647B48;
+
 // Cada hito conserva su fase y su posición en el paisaje.
 class Hito {
   private final int fase;
@@ -84,8 +87,8 @@ class Hito {
       break;
     case COMPLETADO:
       noFill();
-      stroke(ACIERTO);
-      strokeWeight(5);
+      stroke(CONTORNO_HITO_COMPLETADO);
+      strokeWeight(2.5);
       ellipse(x, y, diametro + 10, diametro + 10);
       break;
     }

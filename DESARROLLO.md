@@ -62,6 +62,10 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 - [x] Paso 3. Efectos y ajuste del botón al 5 % verificados por el estudiante.
 - [ ] Paso 4. Controles independientes implementados. Pendiente de validación del estudiante en Processing.
 
+## Bloque 10. Revisión final
+- [x] Revisión visual de las seis pantallas realizada por el estudiante. Versión previa respaldada en GitHub con la etiqueta `v1.0-pre-revision-final`.
+- [ ] Paso 2. Dos ajustes aplicados y probados. Pendiente de validación visual en Processing.
+
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
 - Documentación de la autoría, procedencia y licencias de las fotografías.
@@ -246,3 +250,8 @@ Se comprobó el bucle natural sin saltos manuales. A los 119 s la pista seguía 
 - Boton dibuja una nota en (1138, 76) y un altavoz en (1190, 76), con diámetro de 42 px y una diagonal al silenciar. Juego superpone los controles en las seis pantallas y reserva la pulsación hasta soltar, sin sonido de confirmación. Las preferencias sobreviven a «Volver a jugar» y no se escriben en disco.
 - Compilación correcta con processing-java. Cuatro partidas con reloj y ratón simulados llegaron a RESULTADO con ambos canales activos (10 aciertos), solo efectos (0), solo música (10) y ambos silenciados (5). Se comprobaron cancelaciones, cambios durante memorización y animaciones, pista, vencimientos, reinicios, continuidad de la pista, amplitudes, botón al 5 %, corte de efectos sin reanudación y cierre por ambas vías.
 - Se revisaron capturas de los controles activos y silenciados en los seis estados. Pendiente de comprobación visual, funcional y auditiva del estudiante. Las pruebas internas no verifican la salida acústica.
+
+### Bloque 10, paso 2 · Revisión visual
+- Con asistencia de IA (Codex) se cambiaron en Juego.pde los centros de música a (1123, 88) y efectos a (1175, 88). Los seis estados comparten los botones de 42 px y sus áreas de clic.
+- En Hito.pde el aro exterior de las fases completadas usa CONTORNO_HITO_COMPLETADO (#647B48) y pasa de 5 a 2,5 px. Se conservan ACIERTO, el disco, la numeración, el halo activo y los hitos bloqueados.
+- Compilación correcta con processing-java. Se comprobaron los límites circulares y se revisaron capturas de las seis esquinas superiores derechas con los controles activos y silenciados, sin solapamientos, y del camino con el segundo hito activo. Cuatro partidas simuladas completaron las cinco fases con las cuatro configuraciones de audio. Se verificaron cambios durante las animaciones y conservación de preferencias al volver a jugar.
