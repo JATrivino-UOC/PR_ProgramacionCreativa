@@ -64,7 +64,8 @@ Estado basado en la conversación con el estudiante; no se ha inspeccionado el p
 
 ## Bloque 10. Revisión final
 - [x] Revisión visual de las seis pantallas realizada por el estudiante. Versión previa respaldada en GitHub con la etiqueta `v1.0-pre-revision-final`.
-- [ ] Paso 2. Dos ajustes aplicados y probados. Pendiente de validación visual en Processing.
+- [x] Paso 2. Revisión y ajustes visuales verificados por el estudiante.
+- [ ] Paso 3. Indicadores por fase y revelación del nombre implementados. Pendiente de validación en Processing.
 
 ## Bloques posteriores (pendientes)
 - Completar las transiciones entre las restantes pantallas.
@@ -255,3 +256,8 @@ Se comprobó el bucle natural sin saltos manuales. A los 119 s la pista seguía 
 - Con asistencia de IA (Codex) se cambiaron en Juego.pde los centros de música a (1123, 88) y efectos a (1175, 88). Los seis estados comparten los botones de 42 px y sus áreas de clic.
 - En Hito.pde el aro exterior de las fases completadas usa CONTORNO_HITO_COMPLETADO (#647B48) y pasa de 5 a 2,5 px. Se conservan ACIERTO, el disco, la numeración, el halo activo y los hitos bloqueados.
 - Compilación correcta con processing-java. Se comprobaron los límites circulares y se revisaron capturas de las seis esquinas superiores derechas con los controles activos y silenciados, sin solapamientos, y del camino con el segundo hito activo. Cuatro partidas simuladas completaron las cinco fases con las cuatro configuraciones de audio. Se verificaron cambios durante las animaciones y conservación de preferencias al volver a jugar.
+
+### Bloque 10, paso 3 · Resultados por fase e identidad
+- Con asistencia de IA (Codex) se modificaron Juego.pde, Hito.pde y Pantallas.pde. recuperadosEnFase() consulta los dos relatos de la fase en ordenRecuerdos y cuenta los resultados RECUPERADO por ID. No se guarda otro contador. CAMINO solo dibuja etiquetas de fases completadas. La quinta sigue conduciendo directamente a RESULTADO.
+- Indicadores de 48 × 26 px centrados 57 px bajo cada hito, fondo verde oscuro, esquinas de 5 px y Cormorant Garamond Bold de 22 px en crema. reflexionFinal() revela el nombre Daniel únicamente al 100 %.
+- Compilación correcta con processing-java. Cinco partidas simuladas con pista, errores, vencimientos y aciertos, incluidos tres reinicios y una secuencia de 0/2, 1/2, 2/2, 0/2 y 2/2. Se comprobaron los cinco cálculos, las etiquetas visibles en cada regreso al camino y las reflexiones de los once porcentajes. Capturas revisadas sin cortes en los indicadores ni en las dos líneas del pergamino.

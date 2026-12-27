@@ -44,6 +44,21 @@ class Hito {
     return activar;
   }
 
+  // Etiqueta informativa bajo el aro, fuera del área de clic del medallón.
+  void dibujarIndicador(int recuperados, int total) {
+    float centroY = y + radio + 27;
+    pushStyle();
+    rectMode(CENTER);
+    noStroke();
+    fill(VERDE_OSCURO);
+    rect(x, centroY, 48, 26, 5);
+    fill(CREMA);
+    textFont(fuenteNegrita, 22);
+    textAlign(CENTER, CENTER);
+    text(recuperados + "/" + total, x, centroY - 2);
+    popStyle();
+  }
+
   // Dibuja el medallón y distingue las fases por su contorno y luminosidad.
   void dibujar() {
     pushStyle();

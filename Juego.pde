@@ -167,6 +167,17 @@ class Juego {
     }
   }
 
+  // El índice empieza en cero. Cuenta los relatos presentados en esa fase
+  // por su ID permanente, independientemente de las tarjetas elegidas.
+  private int recuperadosEnFase(int indiceFase) {
+    int inicio = indiceFase * RECUERDOS_POR_FASE;
+    int total = 0;
+    for (int i = inicio; i < inicio + RECUERDOS_POR_FASE; i++) {
+      if (resultados.get(ordenRecuerdos[i].id) == ResultadoRecuerdo.RECUPERADO) total++;
+    }
+    return total;
+  }
+
   // Llamar una vez al finalizar cada turno, tras los mensajes y animaciones.
   // Los aciertos, errores y tiempos agotados cuentan igual para el recorrido.
   void registrarRecuerdoResuelto() {
@@ -443,6 +454,10 @@ class Juego {
       break;
     case CAMINO:
       dibujarCamino(hitos);
+      // Toda fase completada tiene indicador, incluso cuando no hubo aciertos.
+      for (int i = 0; i < fasesCompletadas; i++) {
+        hitos[i].dibujarIndicador(recuperadosEnFase(i), RECUERDOS_POR_FASE);
+      }
       sobreControl = hitos[faseActual - 1].activoBajoCursor();
       break;
     case INSTRUCCIONES:

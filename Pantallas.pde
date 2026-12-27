@@ -337,7 +337,8 @@ String reflexionFinal(int porcentaje) {
   if (porcentaje <= 90) {
     return "Casi todos mis recuerdos han regresado. Estoy muy cerca\nde reconstruir la historia de quien fui.";
   }
-  return "Ahora los recuerdos vuelven a formar parte de mí. He recuperado\nlos fragmentos de mi pasado y puedo mirar hacia el futuro.";
+  // Solo la recuperación completa permite recordar el nombre.
+  return "Ahora lo recuerdo todo. Me llamo Daniel. Los recuerdos\nvuelven a formar parte de mí y puedo mirar hacia el futuro.";
 }
 
 // La forma distingue ambos resultados incluso sin percibir los colores.
